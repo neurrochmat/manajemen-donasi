@@ -1,0 +1,79 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Setting;
+use Illuminate\Database\Seeder;
+
+class SettingSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        $settings = [
+            [
+                'setting_key' => 'depot_latitude',
+                'setting_value' => '-6.9900000',
+                'setting_group' => 'depot',
+                'description' => 'Depot latitude coordinate',
+            ],
+            [
+                'setting_key' => 'depot_longitude',
+                'setting_value' => '110.4200000',
+                'setting_group' => 'depot',
+                'description' => 'Depot longitude coordinate',
+            ],
+            [
+                'setting_key' => 'depot_address',
+                'setting_value' => 'Semarang, Indonesia',
+                'setting_group' => 'depot',
+                'description' => 'Depot address description',
+            ],
+            [
+                'setting_key' => 'openwa_base_url',
+                'setting_value' => 'http://localhost:8001',
+                'setting_group' => 'openwa',
+                'description' => 'OpenWA WhatsApp gateway service base URL',
+            ],
+            [
+                'setting_key' => 'openwa_api_key',
+                'setting_value' => 'dummy_api_key',
+                'setting_group' => 'openwa',
+                'description' => 'OpenWA API authentication key',
+            ],
+            [
+                'setting_key' => 'item_point_kecil',
+                'setting_value' => '1',
+                'setting_group' => 'capacity_points',
+                'description' => 'Capacity points for small items',
+            ],
+            [
+                'setting_key' => 'item_point_sedang',
+                'setting_value' => '3',
+                'setting_group' => 'capacity_points',
+                'description' => 'Capacity points for medium items',
+            ],
+            [
+                'setting_key' => 'item_point_besar',
+                'setting_value' => '6',
+                'setting_group' => 'capacity_points',
+                'description' => 'Capacity points for large items',
+            ],
+            [
+                'setting_key' => 'item_point_sangat_besar',
+                'setting_value' => '10',
+                'setting_group' => 'capacity_points',
+                'description' => 'Capacity points for very large items',
+            ],
+        ];
+
+        foreach ($settings as $setting) {
+            Setting::updateOrCreate(
+                ['setting_key' => $setting['setting_key']],
+                $setting
+            );
+        }
+    }
+}

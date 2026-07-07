@@ -1,0 +1,1140 @@
+openapi: 3.1.0
+info:
+  title: Sistem Manajemen Donasi Barang API
+  version: 1.0.0
+  description: >
+    MVP Core API untuk Sistem Manajemen Donasi Barang.
+    Mendukung form donasi publik multi-kanal, manajemen request admin,
+    routing pickup, tugas driver, kendaraan, settings, dan laporan dasar.
+
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Local development
+  - url: https://api.example.com/api/v1
+    description: Production example
+
+tags:
+  - name: Auth
+  - name: Public Donations
+  - name: Admin Donation Requests
+  - name: Vehicles
+  - name: Pickup Routes
+  - name: Driver Tasks
+  - name: Reports
+  - name: Settings
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ApiSuccess:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Data berhasil diproses
+        data:
+          nullable: true
+
+    ApiError:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: Validasi gagal
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: admin@domain.com
+        password:
+          type: string
+          format: password
+          example: password123
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Admin Utama
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+          nullable: true
+        role:
+          type: string
+          enum: [admin, driver]
+        is_active:
+          type: boolean
+
+    LoginResponseData:
+      type: object
+      properties:
+        token:
+          type: string
+          example: 1|abcdef123456
+        user:
+          $ref: '#/components/schemas/User'
+
+    DonationItemInput:
+      type: object
+      required: [item_name, item_category, quantity, size_category]
+      properties:
+        item_name:
+          type: string
+          example: Kursi plastik
+        item_category:
+          type: string
+          example: furnitur
+        quantity:
+          type: integer
+          minimum: 1
+          example: 2
+        size_category:
+          type: string
+          enum: [kecil, sedang, besar, sangat_besar]
+        description:
+          type: string
+          nullable: true
+          example: Kondisi baik
+
+    PublicDonationCreateRequest:
+      type: object
+      required:
+        - donor_name
+        - donor_phone
+        - address_text
+        - source_information
+        - donation_method
+        - items
+      properties:
+        donor_name:
+          type: string
+          example: Siti Aminah
+        donor_phone:
+          type: string
+          example: 081234567890
+        donor_email:
+          type: string
+          format: email
+          nullable: true
+        address_text:
+          type: string
+          example: Jl. Melati No. 10, Semarang
+        latitude:
+          type: number
+          format: double
+          nullable: true
+          example: -6.9821
+        longitude:
+          type: number
+          format: double
+          nullable: true
+          example: 110.4092
+        source_information:
+          type: string
+          enum: [instagram, google_website, facebook, tiktok, spanduk, rekomendasi, lainnya]
+        donation_method:
+          type: string
+          enum: [pickup, drop_off, ojek_online, ekspedisi]
+        notes:
+          type: string
+          nullable: true
+        pickup_date_preferred:
+          type: string
+          format: date
+          nullable: true
+        pickup_backup_date:
+          type: string
+          format: date
+          nullable: true
+        time_window:
+          type: string
+          enum: [pagi, siang, sore]
+          nullable: true
+        floor_position:
+          type: string
+          nullable: true
+        expedition_name:
+          type: string
+          nullable: true
+        tracking_number:
+          type: string
+          nullable: true
+        delivery_sender_name:
+          type: string
+          nullable: true
+        delivery_eta:
+          type: string
+          format: date-time
+          nullable: true
+        dropoff_date:
+          type: string
+          format: date
+          nullable: true
+        dropoff_eta:
+          type: string
+          format: date-time
+          nullable: true
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/DonationItemInput'
+
+    DonationRequestItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        item_name:
+          type: string
+        item_category:
+          type: string
+        quantity:
+          type: integer
+        size_category:
+          type: string
+        capacity_points:
+          type: integer
+        description:
+          type: string
+          nullable: true
+
+    DonationRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+        request_code:
+          type: string
+          example: DRN-20260708-0001
+        donor_name:
+          type: string
+        donor_phone:
+          type: string
+        donor_email:
+          type: string
+          nullable: true
+        address_text:
+          type: string
+        latitude:
+          type: number
+          nullable: true
+        longitude:
+          type: number
+          nullable: true
+        source_information:
+          type: string
+        donation_method:
+          type: string
+          enum: [pickup, drop_off, ojek_online, ekspedisi]
+        status:
+          type: string
+          enum: [menunggu_verifikasi, terverifikasi, terjadwal, dalam_pengiriman, dalam_penjemputan, selesai, gagal, dibatalkan]
+        notes:
+          type: string
+          nullable: true
+        pickup_date_preferred:
+          type: string
+          format: date
+          nullable: true
+        pickup_backup_date:
+          type: string
+          format: date
+          nullable: true
+        time_window:
+          type: string
+          nullable: true
+        floor_position:
+          type: string
+          nullable: true
+        expedition_name:
+          type: string
+          nullable: true
+        tracking_number:
+          type: string
+          nullable: true
+        delivery_sender_name:
+          type: string
+          nullable: true
+        delivery_eta:
+          type: string
+          format: date-time
+          nullable: true
+        dropoff_date:
+          type: string
+          format: date
+          nullable: true
+        dropoff_eta:
+          type: string
+          format: date-time
+          nullable: true
+        verified_at:
+          type: string
+          format: date-time
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DonationRequestItem'
+        created_at:
+          type: string
+          format: date-time
+
+    DonationRequestListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: object
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/DonationRequest'
+            meta:
+              type: object
+              properties:
+                current_page:
+                  type: integer
+                per_page:
+                  type: integer
+                total:
+                  type: integer
+
+    VerifyDonationRequestBody:
+      type: object
+      required: [action]
+      properties:
+        action:
+          type: string
+          enum: [verify, reject]
+        notes:
+          type: string
+          nullable: true
+
+    UpdateDonationStatusBody:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [terjadwal, dalam_pengiriman, dalam_penjemputan, selesai, gagal, dibatalkan]
+        reason:
+          type: string
+          nullable: true
+
+    VehicleInput:
+      type: object
+      required: [plate_number, vehicle_name, vehicle_type, capacity_points, status]
+      properties:
+        plate_number:
+          type: string
+          example: H1234AB
+        vehicle_name:
+          type: string
+          example: Pickup Grand Max
+        vehicle_type:
+          type: string
+          example: mobil_pickup
+        capacity_points:
+          type: integer
+          minimum: 1
+          example: 60
+        status:
+          type: string
+          enum: [aktif, nonaktif]
+        notes:
+          type: string
+          nullable: true
+
+    Vehicle:
+      allOf:
+        - $ref: '#/components/schemas/VehicleInput'
+        - type: object
+          properties:
+            id:
+              type: integer
+
+    RouteGenerateBody:
+      type: object
+      required: [route_date, vehicle_id]
+      properties:
+        route_date:
+          type: string
+          format: date
+          example: 2026-07-10
+        vehicle_id:
+          type: integer
+          example: 1
+        driver_user_id:
+          type: integer
+          nullable: true
+          example: 3
+        request_ids:
+          type: array
+          nullable: true
+          items:
+            type: integer
+        use_backup_date:
+          type: boolean
+          default: false
+
+    PickupRouteStop:
+      type: object
+      properties:
+        id:
+          type: integer
+        donation_request_id:
+          type: integer
+        stop_order:
+          type: integer
+        stop_status:
+          type: string
+          enum: [menunggu, dalam_perjalanan, selesai, gagal, dilewati]
+        planned_arrival_time:
+          type: string
+          format: date-time
+          nullable: true
+        actual_arrival_time:
+          type: string
+          format: date-time
+          nullable: true
+        actual_completed_time:
+          type: string
+          format: date-time
+          nullable: true
+        failure_reason:
+          type: string
+          nullable: true
+        donor_name:
+          type: string
+        address_text:
+          type: string
+
+    PickupRoute:
+      type: object
+      properties:
+        id:
+          type: integer
+        route_code:
+          type: string
+          example: RTE-20260710-01
+        route_date:
+          type: string
+          format: date
+        vehicle_id:
+          type: integer
+        driver_user_id:
+          type: integer
+          nullable: true
+        total_stops:
+          type: integer
+        total_capacity_points:
+          type: integer
+        used_capacity_points:
+          type: integer
+        status:
+          type: string
+          enum: [draft, dijadwalkan, dalam_perjalanan, selesai, dibatalkan]
+        stops:
+          type: array
+          items:
+            $ref: '#/components/schemas/PickupRouteStop'
+
+    AssignRouteBody:
+      type: object
+      properties:
+        driver_user_id:
+          type: integer
+          nullable: true
+        vehicle_id:
+          type: integer
+          nullable: true
+
+    UpdateStopStatusBody:
+      type: object
+      required: [stop_status]
+      properties:
+        stop_status:
+          type: string
+          enum: [dalam_perjalanan, selesai, gagal]
+        failure_reason:
+          type: string
+          nullable: true
+
+    SettingsResponse:
+      type: object
+      properties:
+        depot_latitude:
+          type: number
+          nullable: true
+        depot_longitude:
+          type: number
+          nullable: true
+        depot_address:
+          type: string
+          nullable: true
+        openwa_base_url:
+          type: string
+          nullable: true
+        item_point_kecil:
+          type: integer
+        item_point_sedang:
+          type: integer
+        item_point_besar:
+          type: integer
+        item_point_sangat_besar:
+          type: integer
+
+    UpdateSettingsBody:
+      type: object
+      properties:
+        depot_latitude:
+          type: number
+          nullable: true
+        depot_longitude:
+          type: number
+          nullable: true
+        depot_address:
+          type: string
+          nullable: true
+        openwa_base_url:
+          type: string
+          nullable: true
+        openwa_api_key:
+          type: string
+          nullable: true
+        item_point_kecil:
+          type: integer
+        item_point_sedang:
+          type: integer
+        item_point_besar:
+          type: integer
+        item_point_sangat_besar:
+          type: integer
+
+    ReportSummary:
+      type: object
+      properties:
+        total_requests:
+          type: integer
+        total_completed:
+          type: integer
+        total_failed:
+          type: integer
+        by_method:
+          type: array
+          items:
+            type: object
+            properties:
+              donation_method:
+                type: string
+              total:
+                type: integer
+        by_driver:
+          type: array
+          items:
+            type: object
+            properties:
+              driver_name:
+                type: string
+              total_completed:
+                type: integer
+        by_item_category:
+          type: array
+          items:
+            type: object
+            properties:
+              item_category:
+                type: string
+              total:
+                type: integer
+        by_source_information:
+          type: array
+          items:
+            type: object
+            properties:
+              source_information:
+                type: string
+              total:
+                type: integer
+
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Login admin atau driver
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login berhasil
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/LoginResponseData'
+        '422':
+          description: Validasi gagal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      security:
+        - bearerAuth: []
+      summary: Mendapatkan profil user saat ini
+      responses:
+        '200':
+          description: Profil user
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/User'
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      security:
+        - bearerAuth: []
+      summary: Logout user
+      responses:
+        '200':
+          description: Logout berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiSuccess'
+
+  /public/donations:
+    post:
+      tags: [Public Donations]
+      summary: Submit permintaan donasi publik
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicDonationCreateRequest'
+      responses:
+        '201':
+          description: Permintaan donasi berhasil dibuat
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/DonationRequest'
+        '422':
+          description: Validasi gagal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /admin/donation-requests:
+    get:
+      tags: [Admin Donation Requests]
+      security:
+        - bearerAuth: []
+      summary: List permintaan donasi
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+        - in: query
+          name: donation_method
+          schema:
+            type: string
+        - in: query
+          name: source_information
+          schema:
+            type: string
+        - in: query
+          name: date_from
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: date_to
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: page
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: List permintaan donasi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DonationRequestListResponse'
+
+  /admin/donation-requests/{id}:
+    get:
+      tags: [Admin Donation Requests]
+      security:
+        - bearerAuth: []
+      summary: Detail permintaan donasi
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Detail request
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/DonationRequest'
+
+  /admin/donation-requests/{id}/verify:
+    post:
+      tags: [Admin Donation Requests]
+      security:
+        - bearerAuth: []
+      summary: Verifikasi atau tolak request
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyDonationRequestBody'
+      responses:
+        '200':
+          description: Verifikasi berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiSuccess'
+
+  /admin/donation-requests/{id}/status:
+    patch:
+      tags: [Admin Donation Requests]
+      security:
+        - bearerAuth: []
+      summary: Update status request
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDonationStatusBody'
+      responses:
+        '200':
+          description: Status berhasil diubah
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiSuccess'
+
+  /admin/vehicles:
+    get:
+      tags: [Vehicles]
+      security:
+        - bearerAuth: []
+      summary: List kendaraan
+      responses:
+        '200':
+          description: List kendaraan
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Vehicle'
+    post:
+      tags: [Vehicles]
+      security:
+        - bearerAuth: []
+      summary: Tambah kendaraan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleInput'
+      responses:
+        '201':
+          description: Kendaraan berhasil ditambah
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiSuccess'
+
+  /admin/vehicles/{id}:
+    get:
+      tags: [Vehicles]
+      security:
+        - bearerAuth: []
+      summary: Detail kendaraan
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Detail kendaraan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiSuccess'
+    put:
+      tags: [Vehicles]
+      security:
+        - bearerAuth: []
+      summary: Update kendaraan
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleInput'
+      responses:
+        '200':
+          description: Kendaraan berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiSuccess'
+    delete:
+      tags: [Vehicles]
+      security:
+        - bearerAuth: []
+      summary: Hapus kendaraan
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Kendaraan berhasil dihapus
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiSuccess'
+
+  /admin/pickup-routes/generate:
+    post:
+      tags: [Pickup Routes]
+      security:
+        - bearerAuth: []
+      summary: Generate route pickup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RouteGenerateBody'
+      responses:
+        '201':
+          description: Route berhasil dibuat
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/PickupRoute'
+
+  /admin/pickup-routes:
+    get:
+      tags: [Pickup Routes]
+      security:
+        - bearerAuth: []
+      summary: List route pickup
+      parameters:
+        - in: query
+          name: route_date
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: status
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List route pickup
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiSuccess'
+
+  /admin/pickup-routes/{id}:
+    get:
+      tags: [Pickup Routes]
+      security:
+        - bearerAuth: []
+      summary: Detail route pickup
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Detail route pickup
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/PickupRoute'
+
+  /admin/pickup-routes/{id}/assign:
+    patch:
+      tags: [Pickup Routes]
+      security:
+        - bearerAuth: []
+      summary: Assign driver atau kendaraan ke route
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignRouteBody'
+      responses:
+        '200':
+          description: Route berhasil diassign
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiSuccess'
+
+  /driver/pickup-routes/today:
+    get:
+      tags: [Driver Tasks]
+      security:
+        - bearerAuth: []
+      summary: Route pickup hari ini untuk driver login
+      responses:
+        '200':
+          description: Daftar tugas driver
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiSuccess'
+
+  /driver/pickup-route-stops/{id}/status:
+    patch:
+      tags: [Driver Tasks]
+      security:
+        - bearerAuth: []
+      summary: Update status stop pickup oleh driver
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateStopStatusBody'
+      responses:
+        '200':
+          description: Status stop berhasil diubah
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiSuccess'
+
+  /admin/reports/summary:
+    get:
+      tags: [Reports]
+      security:
+        - bearerAuth: []
+      summary: Ringkasan laporan operasional
+      parameters:
+        - in: query
+          name: date_from
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: date_to
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Ringkasan laporan
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ReportSummary'
+
+  /admin/reports/export:
+    post:
+      tags: [Reports]
+      security:
+        - bearerAuth: []
+      summary: Export laporan PDF atau Excel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [date_from, date_to, file_format]
+              properties:
+                date_from:
+                  type: string
+                  format: date
+                date_to:
+                  type: string
+                  format: date
+                file_format:
+                  type: string
+                  enum: [pdf, xlsx]
+      responses:
+        '202':
+          description: Export dijadwalkan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiSuccess'
+
+  /admin/settings:
+    get:
+      tags: [Settings]
+      security:
+        - bearerAuth: []
+      summary: Ambil settings sistem
+      responses:
+        '200':
+          description: Settings sistem
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/SettingsResponse'
+    patch:
+      tags: [Settings]
+      security:
+        - bearerAuth: []
+      summary: Update settings sistem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSettingsBody'
+      responses:
+        '200':
+          description: Settings berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiSuccess'
