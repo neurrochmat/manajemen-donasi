@@ -16,7 +16,7 @@ const ProtectedRoute = ({ allowedRoles }) => {
   if (allowedRoles && !allowedRoles.includes(role)) {
     // Logged in but doesn't have the required role, redirect appropriately
     if (role === 'admin') {
-      return <Navigate to="/admin/settings" replace />;
+      return <Navigate to="/admin/dashboard" replace />;
     } else if (role === 'driver') {
       // Driver does not have settings, will navigate to driver page in the future
       return <Navigate to="/login" replace />;

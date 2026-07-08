@@ -16,7 +16,7 @@ const Login = () => {
     const role = localStorage.getItem('user_role');
     if (token) {
       if (role === 'admin') {
-        navigate('/admin/settings');
+        navigate('/admin/dashboard');
       } else if (role === 'driver') {
         navigate('/driver/tasks');
       }
@@ -34,7 +34,7 @@ const Login = () => {
       if (response.success) {
         const role = response.data.user.role;
         if (role === 'admin') {
-          navigate('/admin/settings');
+          navigate('/admin/dashboard');
         } else if (role === 'driver') {
           navigate('/driver/tasks');
         } else {

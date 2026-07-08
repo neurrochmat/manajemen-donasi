@@ -8,7 +8,8 @@ import {
   Map, 
   BarChart3, 
   LogOut, 
-  Gift 
+  Gift,
+  LayoutDashboard
 } from 'lucide-react';
 import { logoutUser } from '../api/auth';
 
@@ -26,6 +27,7 @@ const AdminLayout = () => {
   };
 
   const navItems = [
+    { name: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard, active: true },
     { name: 'Pengaturan', path: '/admin/settings', icon: Settings, active: true },
     { name: 'Donasi Masuk', path: '/admin/donation-requests', icon: Package, active: true },
     { name: 'Kendaraan', path: '/admin/vehicles', icon: Truck, active: true },

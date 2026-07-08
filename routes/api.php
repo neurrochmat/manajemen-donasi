@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\AdminDriverController;
 use App\Http\Controllers\Api\V1\AdminRouteController;
 use App\Http\Controllers\Api\V1\DriverTaskController;
 use App\Http\Controllers\Api\V1\AdminReportController;
+use App\Http\Controllers\Api\V1\AdminDashboardController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -30,6 +31,9 @@ Route::prefix('v1')->group(function () {
 
         // Admin routes
         Route::middleware('can:admin-only')->group(function () {
+            // Dashboard Summary
+            Route::get('/admin/dashboard/summary', [AdminDashboardController::class, 'summary']);
+
             // Settings
             Route::get('/admin/settings', [SettingController::class, 'get']);
             Route::patch('/admin/settings', [SettingController::class, 'update']);

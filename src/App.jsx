@@ -17,6 +17,7 @@ import PickupRoutes from './pages/admin/PickupRoutes';
 import GenerateRoute from './pages/admin/GenerateRoute';
 import PickupRouteDetail from './pages/admin/PickupRouteDetail';
 import Reports from './pages/admin/Reports';
+import Dashboard from './pages/admin/Dashboard';
 
 import DriverTasks from './pages/driver/Tasks';
 import DriverTaskDetail from './pages/driver/TaskDetail';
@@ -43,6 +44,7 @@ function App() {
           {/* Protected Admin Routes */}
           <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
             <Route element={<AdminLayout />}>
+              <Route path="/admin/dashboard" element={<Dashboard />} />
               <Route path="/admin/settings" element={<Settings />} />
               <Route path="/admin/donation-requests" element={<DonationRequests />} />
               <Route path="/admin/donation-requests/:id" element={<DonationRequestDetail />} />
