@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\PublicDonationController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\AdminDonationController;
+use App\Http\Controllers\Api\V1\VehicleController;
+use App\Http\Controllers\Api\V1\AdminDriverController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -28,6 +30,14 @@ Route::prefix('v1')->group(function () {
             Route::get('/admin/donation-requests/{id}', [AdminDonationController::class, 'show']);
             Route::post('/admin/donation-requests/{id}/verify', [AdminDonationController::class, 'verify']);
             Route::patch('/admin/donation-requests/{id}/status', [AdminDonationController::class, 'updateStatus']);
+
+            // Vehicles CRUD
+            Route::apiResource('/admin/vehicles', VehicleController::class);
+
+            // Drivers Management
+            Route::get('/admin/drivers', [AdminDriverController::class, 'index']);
+            Route::post('/admin/drivers', [AdminDriverController::class, 'store']);
+            Route::patch('/admin/drivers/{id}/active', [AdminDriverController::class, 'updateActive']);
         });
     });
 });

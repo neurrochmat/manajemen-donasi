@@ -28,8 +28,8 @@ const AdminLayout = () => {
   const navItems = [
     { name: 'Pengaturan', path: '/admin/settings', icon: Settings, active: true },
     { name: 'Donasi Masuk', path: '/admin/donation-requests', icon: Package, active: true },
-    { name: 'Kendaraan', path: '#', icon: Truck, active: false, label: 'Fase 4' },
-    { name: 'Driver', path: '#', icon: User, active: false, label: 'Fase 4' },
+    { name: 'Kendaraan', path: '/admin/vehicles', icon: Truck, active: true },
+    { name: 'Driver', path: '/admin/drivers', icon: User, active: true },
     { name: 'Rute Pickup', path: '#', icon: Map, active: false, label: 'Fase 5' },
     { name: 'Laporan', path: '#', icon: BarChart3, active: false, label: 'Fase 8' },
   ];

@@ -10,6 +10,8 @@ import Login from './pages/Login';
 import Settings from './pages/admin/Settings';
 import DonationRequests from './pages/admin/DonationRequests';
 import DonationRequestDetail from './pages/admin/DonationRequestDetail';
+import Vehicles from './pages/admin/Vehicles';
+import Drivers from './pages/admin/Drivers';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -36,6 +38,8 @@ function App() {
               <Route path="/admin/settings" element={<Settings />} />
               <Route path="/admin/donation-requests" element={<DonationRequests />} />
               <Route path="/admin/donation-requests/:id" element={<DonationRequestDetail />} />
+              <Route path="/admin/vehicles" element={<Vehicles />} />
+              <Route path="/admin/drivers" element={<Drivers />} />
             </Route>
           </Route>
 
