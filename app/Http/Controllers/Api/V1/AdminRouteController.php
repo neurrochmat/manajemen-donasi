@@ -290,4 +290,86 @@ class AdminRouteController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * Assign vehicle/driver to route and publish it.
+     */
+    public function assign(Request $request, $id): JsonResponse
+    {
+        $route = PickupRoute::with(['vehicle', 'driver', 'stops.request'])->find($id);
+
+        if (!$route) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Rute pickup tidak ditemukan.'
+            ], 404);
+        }
+
+        $request->validate([
+            'vehicle_id' => 'nullable|exists:vehicles,id,deleted_at,NULL,status,aktif',
+            'driver_user_id' => [
+                'nullable',
+                'integer',
+                function ($attribute, $value, $fail) {
+                    if (is_null($value)) return;
+                    $user = \App\Models\User::find($value);
+                    if (!$user) {
+                        $fail('Driver yang dipilih tidak ditemukan.');
+                        return;
+                    }
+                    if ($user->role !== 'driver') {
+                        $fail('User yang dipilih bukan merupakan driver.');
+                        return;
+                    }
+                    if (!$user->is_active) {
+                        $fail('Driver yang dipilih sedang nonaktif.');
+                    }
+                }
+            ],
+        ]);
+
+        if ($request->has('vehicle_id')) {
+            $route->vehicle_id = $request->input('vehicle_id');
+        }
+
+        if ($request->has('driver_user_id')) {
+            $route->driver_user_id = $request->input('driver_user_id');
+        }
+
+        // Change status from draft to dijadwalkan
+        if ($route->status === 'draft') {
+            $route->status = 'dijadwalkan';
+        }
+
+        $route->save();
+
+        // Refresh model relations to ensure correct names in notifications
+        $route->load(['vehicle', 'driver']);
+
+        // Dispatch notifications for each stop
+        foreach ($route->stops as $stop) {
+            if ($stop->request) {
+                \App\Jobs\SendWhatsAppNotificationJob::dispatch(
+                    'pickup_scheduled',
+                    $stop->request->donor_phone,
+                    [
+                        'donor_name' => $stop->request->donor_name,
+                        'request_code' => $stop->request->request_code,
+                        'route_date' => $route->route_date->format('Y-m-d'),
+                        'vehicle_name' => $route->vehicle ? $route->vehicle->vehicle_name : 'Kendaraan',
+                        'driver_name' => $route->driver ? $route->driver->name : 'Driver'
+                    ],
+                    $stop->donation_request_id,
+                    $route->id,
+                    $request->user()->id
+                );
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Rute berhasil ditugaskan dan dijadwalkan.',
+            'data' => $route
+        ], 200);
+    }
 }

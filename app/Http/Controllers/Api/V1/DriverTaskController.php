@@ -231,6 +231,46 @@ class DriverTaskController extends Controller
 
             DB::commit();
 
+            if ($target === 'gagal') {
+                $admin = \App\Models\User::where('role', 'admin')
+                    ->where('is_active', true)
+                    ->whereNotNull('phone')
+                    ->where('phone', '!=', '')
+                    ->first();
+                    
+                if ($admin) {
+                    \App\Jobs\SendWhatsAppNotificationJob::dispatch(
+                        'pickup_failed',
+                        $admin->phone,
+                        [
+                            'request_code' => $donationRequest->request_code ?? '-',
+                            'donor_name' => $donationRequest->donor_name ?? 'Donatur',
+                            'driver_name' => $request->user()->name,
+                            'failure_reason' => $reason
+                        ],
+                        $donationRequest ? $donationRequest->id : null,
+                        $route->id,
+                        $request->user()->id
+                    );
+                } else {
+                    \App\Models\NotificationLog::create([
+                        'donation_request_id' => $donationRequest ? $donationRequest->id : null,
+                        'pickup_route_id' => $route->id,
+                        'recipient_phone' => '-',
+                        'notification_type' => 'pickup_failed',
+                        'payload_json' => [
+                            'request_code' => $donationRequest->request_code ?? '-',
+                            'donor_name' => $donationRequest->donor_name ?? 'Donatur',
+                            'driver_name' => $request->user()->name,
+                            'failure_reason' => $reason
+                        ],
+                        'status' => 'failed',
+                        'failed_reason' => 'Konfigurasi telepon admin tidak lengkap atau tidak ada admin aktif.',
+                        'sent_by_user_id' => $request->user()->id,
+                    ]);
+                }
+            }
+
             return response()->json([
                 'success' => true,
                 'message' => 'Status stop berhasil diperbarui.',

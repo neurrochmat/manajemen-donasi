@@ -103,6 +103,16 @@ class PublicDonationController extends Controller
 
             DB::commit();
 
+            \App\Jobs\SendWhatsAppNotificationJob::dispatch(
+                'form_received',
+                $donationRequest->donor_phone,
+                [
+                    'donor_name' => $donationRequest->donor_name,
+                    'request_code' => $donationRequest->request_code
+                ],
+                $donationRequest->id
+            );
+
             // Load relations to return complete data
             $donationRequest->load(['items', 'photos']);
 

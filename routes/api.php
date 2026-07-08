@@ -51,6 +51,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/admin/pickup-routes', [AdminRouteController::class, 'index']);
             Route::get('/admin/pickup-routes/{id}', [AdminRouteController::class, 'show']);
             Route::post('/admin/pickup-routes/generate', [AdminRouteController::class, 'generate']);
+            Route::patch('/admin/pickup-routes/{id}/assign', [AdminRouteController::class, 'assign']);
         });
     });
 });
