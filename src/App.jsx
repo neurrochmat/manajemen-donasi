@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import AuthLayout from './layouts/AuthLayout';
 import AdminLayout from './layouts/AdminLayout';
+import DriverLayout from './layouts/DriverLayout';
 import ProtectedRoute from './components/ProtectedRoute';
 
 import Login from './pages/Login';
@@ -15,6 +16,9 @@ import Drivers from './pages/admin/Drivers';
 import PickupRoutes from './pages/admin/PickupRoutes';
 import GenerateRoute from './pages/admin/GenerateRoute';
 import PickupRouteDetail from './pages/admin/PickupRouteDetail';
+
+import DriverTasks from './pages/driver/Tasks';
+import DriverTaskDetail from './pages/driver/TaskDetail';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -46,6 +50,14 @@ function App() {
               <Route path="/admin/pickup-routes" element={<PickupRoutes />} />
               <Route path="/admin/pickup-routes/generate" element={<GenerateRoute />} />
               <Route path="/admin/pickup-routes/:id" element={<PickupRouteDetail />} />
+            </Route>
+          </Route>
+
+          {/* Protected Driver Routes */}
+          <Route element={<ProtectedRoute allowedRoles={['driver']} />}>
+            <Route element={<DriverLayout />}>
+              <Route path="/driver/tasks" element={<DriverTasks />} />
+              <Route path="/driver/tasks/:id" element={<DriverTaskDetail />} />
             </Route>
           </Route>
 

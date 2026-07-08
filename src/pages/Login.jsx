@@ -11,11 +11,15 @@ const Login = () => {
   const [validationErrors, setValidationErrors] = useState({});
 
   useEffect(() => {
-    // If token exists, redirect to admin settings
+    // If token exists, redirect to appropriate panel
     const token = localStorage.getItem('auth_token');
     const role = localStorage.getItem('user_role');
-    if (token && role === 'admin') {
-      navigate('/admin/settings');
+    if (token) {
+      if (role === 'admin') {
+        navigate('/admin/settings');
+      } else if (role === 'driver') {
+        navigate('/driver/tasks');
+      }
     }
   }, [navigate]);
 
@@ -31,9 +35,11 @@ const Login = () => {
         const role = response.data.user.role;
         if (role === 'admin') {
           navigate('/admin/settings');
+        } else if (role === 'driver') {
+          navigate('/driver/tasks');
         } else {
-          setError('Hanya akun Administrator yang diizinkan masuk ke panel dashboard ini.');
-          // Clean up tokens if not admin
+          setError('Akses ditolak.');
+          // Clean up tokens if not valid role
           localStorage.clear();
         }
       } else {

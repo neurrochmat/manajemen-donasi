@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\AdminDonationController;
 use App\Http\Controllers\Api\V1\VehicleController;
 use App\Http\Controllers\Api\V1\AdminDriverController;
 use App\Http\Controllers\Api\V1\AdminRouteController;
+use App\Http\Controllers\Api\V1\DriverTaskController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -19,6 +20,12 @@ Route::prefix('v1')->group(function () {
     Route::middleware(['auth:sanctum', 'active_user'])->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/auth/me', [AuthController::class, 'me']);
+
+        // Driver routes
+        Route::get('/driver/pickup-routes/active', [DriverTaskController::class, 'index']);
+        Route::get('/driver/pickup-routes/{id}', [DriverTaskController::class, 'show']);
+        Route::post('/driver/pickup-route-stops/{id}/reveal-contact', [DriverTaskController::class, 'revealContact']);
+        Route::patch('/driver/pickup-route-stops/{id}/status', [DriverTaskController::class, 'updateStopStatus']);
 
         // Admin routes
         Route::middleware('can:admin-only')->group(function () {

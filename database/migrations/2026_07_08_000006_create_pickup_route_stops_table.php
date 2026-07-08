@@ -22,6 +22,7 @@ return new class extends Migration
             $table->string('stop_status', 30)->default('menunggu')->index();
             $table->text('failure_reason')->nullable();
             $table->boolean('contact_visible_to_driver')->default(false);
+            $table->timestamp('contact_revealed_at')->nullable();
             $table->timestamps();
 
             // Compound unique index for stops order within the route

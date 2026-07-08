@@ -17,6 +17,7 @@ class PickupRouteStop extends Model
         'planned_arrival_time' => 'datetime',
         'actual_arrival_time' => 'datetime',
         'actual_completed_time' => 'datetime',
+        'contact_revealed_at' => 'datetime',
     ];
 
     /**
