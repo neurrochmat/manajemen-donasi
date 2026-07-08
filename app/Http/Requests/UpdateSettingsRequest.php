@@ -20,15 +20,15 @@ class UpdateSettingsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'depot_latitude' => 'nullable|numeric|between:-90,90',
-            'depot_longitude' => 'nullable|numeric|between:-180,180',
-            'depot_address' => 'nullable|string|max:500',
-            'openwa_base_url' => 'nullable|url|max:255',
-            'openwa_api_key' => 'nullable|string|max:255',
-            'item_point_kecil' => 'nullable|integer|min:1',
-            'item_point_sedang' => 'nullable|integer|min:1',
-            'item_point_besar' => 'nullable|integer|min:1',
-            'item_point_sangat_besar' => 'nullable|integer|min:1',
+            'depot_latitude' => 'sometimes|nullable|numeric|between:-90,90',
+            'depot_longitude' => 'sometimes|nullable|numeric|between:-180,180',
+            'depot_address' => 'sometimes|nullable|string|max:500',
+            'openwa_base_url' => 'sometimes|nullable|string|max:255',
+            'openwa_api_key' => 'sometimes|nullable|string|max:255',
+            'item_point_kecil' => 'sometimes|required|integer|min:1',
+            'item_point_sedang' => 'sometimes|required|integer|min:1',
+            'item_point_besar' => 'sometimes|required|integer|min:1',
+            'item_point_sangat_besar' => 'sometimes|required|integer|min:1',
         ];
     }
 }

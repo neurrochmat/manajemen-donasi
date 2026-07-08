@@ -1,5 +1,15 @@
 import React, { useState } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { 
+  Settings, 
+  Package, 
+  Truck, 
+  User, 
+  Map, 
+  BarChart3, 
+  LogOut, 
+  Gift 
+} from 'lucide-react';
 import { logoutUser } from '../api/auth';
 
 const AdminLayout = () => {
@@ -16,22 +26,22 @@ const AdminLayout = () => {
   };
 
   const navItems = [
-    { name: 'Pengaturan', path: '/admin/settings', icon: '⚙️', active: true },
-    { name: 'Donasi Masuk', path: '#', icon: '📦', active: false, label: 'Fase 3' },
-    { name: 'Kendaraan', path: '#', icon: '🚚', active: false, label: 'Fase 4' },
-    { name: 'Driver', path: '#', icon: '👤', active: false, label: 'Fase 4' },
-    { name: 'Rute Pickup', path: '#', icon: '🗺️', active: false, label: 'Fase 5' },
-    { name: 'Laporan', path: '#', icon: '📊', active: false, label: 'Fase 8' },
+    { name: 'Pengaturan', path: '/admin/settings', icon: Settings, active: true },
+    { name: 'Donasi Masuk', path: '#', icon: Package, active: false, label: 'Fase 3' },
+    { name: 'Kendaraan', path: '#', icon: Truck, active: false, label: 'Fase 4' },
+    { name: 'Driver', path: '#', icon: User, active: false, label: 'Fase 4' },
+    { name: 'Rute Pickup', path: '#', icon: Map, active: false, label: 'Fase 5' },
+    { name: 'Laporan', path: '#', icon: BarChart3, active: false, label: 'Fase 8' },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-[#080c14] text-slate-100 font-sans">
+    <div className="min-h-screen flex flex-col md:flex-row bg-[#F7F9FC] text-slate-800 font-sans">
       
       {/* Mobile Header */}
-      <header className="md:hidden flex items-center justify-between p-4 bg-[#0d1424] border-b border-slate-800/80 z-20">
+      <header className="md:hidden flex items-center justify-between p-4 bg-[#0B2346] border-b border-slate-700 z-20">
         <div className="flex items-center space-x-2">
-          <span className="text-2xl">🎁</span>
-          <span className="font-bold text-lg tracking-wider bg-gradient-to-r from-indigo-400 to-emerald-400 bg-clip-text text-transparent">DONASI BARANG</span>
+          <Gift className="w-6 h-6 text-white" />
+          <span className="font-bold text-lg tracking-wider text-white">DONASI BARANG</span>
         </div>
         <button 
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -44,24 +54,24 @@ const AdminLayout = () => {
       {/* Sidebar */}
       <aside className={`
         fixed inset-y-0 left-0 transform md:relative md:translate-x-0 transition-transform duration-300 ease-in-out
-        w-64 bg-[#0c1222] border-r border-slate-800/50 flex flex-col justify-between z-30
+        w-64 bg-[#0B2346] border-r border-[#123564]/30 flex flex-col justify-between z-30
         ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} md:flex
       `}>
         <div>
           {/* Logo */}
-          <div className="hidden md:flex items-center space-x-3 p-6 border-b border-slate-800/50">
-            <span className="text-3xl animate-bounce">🎁</span>
-            <span className="font-extrabold text-xl tracking-wider bg-gradient-to-r from-indigo-400 to-emerald-400 bg-clip-text text-transparent">DONASI</span>
+          <div className="hidden md:flex items-center space-x-3 p-6 border-b border-[#123564]/50">
+            <Gift className="w-8 h-8 text-white" />
+            <span className="font-extrabold text-xl tracking-wider text-white">DONASI BARANG</span>
           </div>
 
           {/* User Profile Snapshot */}
-          <div className="p-6 flex items-center space-x-3 border-b border-slate-800/20 bg-slate-900/10">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/20">
+          <div className="p-6 flex items-center space-x-3 border-b border-[#123564]/20 bg-[#123564]/20">
+            <div className="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-white shadow-md">
               {userName.charAt(0).toUpperCase()}
             </div>
             <div>
-              <p className="font-semibold text-sm text-slate-200">{userName}</p>
-              <p className="text-xs text-indigo-400 font-medium">Administrator</p>
+              <p className="font-semibold text-sm text-white">{userName}</p>
+              <p className="text-xs text-indigo-300 font-medium">Administrator</p>
             </div>
           </div>
 
@@ -69,6 +79,7 @@ const AdminLayout = () => {
           <nav className="p-4 space-y-1">
             {navItems.map((item, idx) => {
               const isActive = location.pathname === item.path;
+              const IconComponent = item.icon;
               return (
                 <button
                   key={idx}
@@ -81,19 +92,19 @@ const AdminLayout = () => {
                   className={`
                     w-full flex items-center justify-between p-3 rounded-xl text-sm font-medium transition-all duration-200 group
                     ${isActive 
-                      ? 'bg-gradient-to-r from-indigo-600/90 to-purple-600/90 text-white shadow-lg shadow-indigo-600/10' 
+                      ? 'bg-[#123564] text-white shadow-sm' 
                       : item.active 
-                        ? 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200' 
-                        : 'text-slate-600 cursor-not-allowed'
+                        ? 'text-slate-300 hover:bg-[#123564]/40 hover:text-white' 
+                        : 'text-slate-500 cursor-not-allowed'
                     }
                   `}
                 >
                   <div className="flex items-center space-x-3">
-                    <span className={`text-base ${isActive ? 'scale-110' : 'group-hover:scale-110 transition-transform'}`}>{item.icon}</span>
+                    <IconComponent className="w-5 h-5" />
                     <span>{item.name}</span>
                   </div>
                   {item.label && (
-                    <span className="text-[10px] bg-slate-800/80 text-slate-400 px-2 py-0.5 rounded-full border border-slate-700/50">
+                    <span className="text-[10px] bg-[#123564]/60 text-slate-400 px-2 py-0.5 rounded-full border border-slate-700/30">
                       {item.label}
                     </span>
                   )}
@@ -104,12 +115,12 @@ const AdminLayout = () => {
         </div>
 
         {/* Footer Logout */}
-        <div className="p-4 border-t border-slate-800/30 bg-slate-950/20">
+        <div className="p-4 border-t border-[#123564]/30 bg-black/10">
           <button
             onClick={handleLogout}
-            className="w-full flex items-center space-x-3 p-3 rounded-xl text-sm font-medium text-rose-400 hover:bg-rose-950/20 hover:text-rose-300 transition-colors"
+            className="w-full flex items-center space-x-3 p-3 rounded-xl text-sm font-medium text-rose-300 hover:bg-rose-950/30 hover:text-rose-200 transition-colors"
           >
-            <span>🚪</span>
+            <LogOut className="w-5 h-5" />
             <span>Keluar Sistem</span>
           </button>
         </div>
@@ -118,9 +129,9 @@ const AdminLayout = () => {
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col overflow-x-hidden min-h-screen">
         {/* Top Navbar */}
-        <header className="hidden md:flex items-center justify-end p-4 border-b border-slate-800/30 bg-[#090e18]/80 backdrop-blur-md sticky top-0 z-10">
+        <header className="hidden md:flex items-center justify-end p-4 border-b border-[#EEF2F7] bg-white sticky top-0 z-10">
           <div className="flex items-center space-x-4">
-            <span className="text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold animate-pulse">
+            <span className="text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">
               System Online
             </span>
           </div>

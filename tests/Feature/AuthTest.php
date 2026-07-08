@@ -149,4 +149,29 @@ class AuthTest extends TestCase
                 'message' => 'Logout berhasil.'
             ]);
     }
+
+    /**
+     * Test authenticated user is blocked if deactivated.
+     */
+    public function test_authenticated_user_is_blocked_when_deactivated()
+    {
+        $user = User::where('email', 'admin@domain.com')->first();
+        
+        // Assert they can get profile first
+        $response = $this->actingAs($user, 'sanctum')->getJson('/api/v1/auth/me');
+        $response->assertStatus(200);
+
+        // Deactivate user
+        $user->is_active = false;
+        $user->save();
+
+        // Attempt to access again
+        $response = $this->actingAs($user, 'sanctum')->getJson('/api/v1/auth/me');
+        
+        $response->assertStatus(403)
+            ->assertJson([
+                'success' => false,
+                'message' => 'Akun Anda dinonaktifkan.',
+            ]);
+    }
 }

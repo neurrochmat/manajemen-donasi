@@ -1,4 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { 
+  MapPin, 
+  MessageSquare, 
+  Scale, 
+  Sparkles, 
+  AlertTriangle,
+  Loader2 
+} from 'lucide-react';
 import { fetchSettings, updateSettings } from '../../api/settings';
 
 const Settings = () => {
@@ -24,7 +32,6 @@ const Settings = () => {
       try {
         const response = await fetchSettings();
         if (response.success && response.data) {
-          // Fill form with current settings
           setForm({
             depot_latitude: response.data.depot_latitude || '',
             depot_longitude: response.data.depot_longitude || '',
@@ -84,11 +91,8 @@ const Settings = () => {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] space-y-4">
-        <svg className="animate-spin h-8 w-8 text-indigo-500" fill="none" viewBox="0 0 24 24">
-          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-        </svg>
-        <span className="text-slate-400 text-sm">Memuat pengaturan...</span>
+        <Loader2 className="animate-spin h-8 w-8 text-[#0B2346]" />
+        <span className="text-slate-500 text-sm">Memuat pengaturan...</span>
       </div>
     );
   }
@@ -96,23 +100,23 @@ const Settings = () => {
   return (
     <div className="space-y-6">
       
-      {/* Header Halaman */}
+      {/* Page Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-100">Pengaturan Sistem</h1>
-        <p className="text-sm text-slate-400 mt-1">Kelola lokasi depot operasional, WhatsApp API gateway, dan aturan pembobotan poin barang.</p>
+        <h1 className="text-2xl font-bold tracking-tight text-[#1F2937]">Pengaturan Sistem</h1>
+        <p className="text-sm text-slate-500 mt-1">Kelola lokasi depot operasional, WhatsApp API gateway, dan aturan pembobotan poin barang.</p>
       </div>
 
-      {/* Alert status */}
+      {/* Status Alerts */}
       {success && (
-        <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm flex items-center space-x-2 animate-fade-in">
-          <span>✨</span>
+        <div className="p-4 rounded-xl bg-[#DDF8EC] border border-[#17B26A]/30 text-[#0F8A5F] text-sm flex items-center space-x-2">
+          <Sparkles className="w-4 h-4 mr-1 shrink-0" />
           <span>Pengaturan sistem berhasil diperbarui.</span>
         </div>
       )}
 
       {error && (
-        <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm flex items-start space-x-2">
-          <span>⚠️</span>
+        <div className="p-4 rounded-xl bg-[#FEE4E2] border border-[#E5484D]/30 text-[#B42318] text-sm flex items-start space-x-2">
+          <AlertTriangle className="w-4 h-4 mr-1 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
@@ -121,16 +125,16 @@ const Settings = () => {
         
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           
-          {/* Card: Lokasi Depot */}
-          <div className="bg-slate-900/20 border border-slate-800/60 rounded-2xl p-6 space-y-4">
-            <div className="flex items-center space-x-2 border-b border-slate-800/40 pb-3">
-              <span className="text-xl">📍</span>
-              <h2 className="text-md font-bold text-slate-200">Titik Koordinat & Alamat Depot</h2>
+          {/* Card: Depot Locations */}
+          <div className="bg-white border border-[#EEF2F7] rounded-2xl p-6 space-y-4 shadow-sm">
+            <div className="flex items-center space-x-2 border-b border-[#EEF2F7] pb-3">
+              <MapPin className="w-5 h-5 text-[#0B2346]" />
+              <h2 className="text-md font-bold text-[#1F2937]">Titik Koordinat & Alamat Depot</h2>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
                   Alamat Lengkap Depot
                 </label>
                 <textarea
@@ -139,13 +143,13 @@ const Settings = () => {
                   onChange={handleChange}
                   placeholder="Masukkan alamat lengkap depot operasional..."
                   rows="3"
-                  className="w-full px-4 py-3 rounded-xl bg-slate-950/60 border border-slate-800 focus:border-indigo-500 text-slate-200 placeholder-slate-600 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all duration-200 text-sm"
+                  className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
                 />
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
                     Latitude
                   </label>
                   <input
@@ -154,15 +158,15 @@ const Settings = () => {
                     value={form.depot_latitude}
                     onChange={handleChange}
                     placeholder="-6.9900000"
-                    className="w-full px-4 py-3 rounded-xl bg-slate-950/60 border border-slate-800 focus:border-indigo-500 text-slate-200 placeholder-slate-600 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all duration-200 text-sm"
+                    className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
                   />
                   {validationErrors.depot_latitude && (
-                    <p className="text-[10px] text-rose-400 mt-1 ml-1">{validationErrors.depot_latitude[0]}</p>
+                    <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.depot_latitude[0]}</p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
                     Longitude
                   </label>
                   <input
@@ -171,43 +175,43 @@ const Settings = () => {
                     value={form.depot_longitude}
                     onChange={handleChange}
                     placeholder="110.4200000"
-                    className="w-full px-4 py-3 rounded-xl bg-slate-950/60 border border-slate-800 focus:border-indigo-500 text-slate-200 placeholder-slate-600 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all duration-200 text-sm"
+                    className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
                   />
                   {validationErrors.depot_longitude && (
-                    <p className="text-[10px] text-rose-400 mt-1 ml-1">{validationErrors.depot_longitude[0]}</p>
+                    <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.depot_longitude[0]}</p>
                   )}
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Card: Notifikasi WhatsApp */}
-          <div className="bg-slate-900/20 border border-slate-800/60 rounded-2xl p-6 space-y-4">
-            <div className="flex items-center space-x-2 border-b border-slate-800/40 pb-3">
-              <span className="text-xl">💬</span>
-              <h2 className="text-md font-bold text-slate-200">WhatsApp Gateway (OpenWA)</h2>
+          {/* Card: WhatsApp Notification */}
+          <div className="bg-white border border-[#EEF2F7] rounded-2xl p-6 space-y-4 shadow-sm">
+            <div className="flex items-center space-x-2 border-b border-[#EEF2F7] pb-3">
+              <MessageSquare className="w-5 h-5 text-[#0B2346]" />
+              <h2 className="text-md font-bold text-[#1F2937]">WhatsApp Gateway (OpenWA)</h2>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
                   OpenWA URL
                 </label>
                 <input
-                  type="url"
+                  type="text"
                   name="openwa_base_url"
                   value={form.openwa_base_url}
                   onChange={handleChange}
                   placeholder="http://localhost:8001"
-                  className="w-full px-4 py-3 rounded-xl bg-slate-950/60 border border-slate-800 focus:border-indigo-500 text-slate-200 placeholder-slate-600 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all duration-200 text-sm"
+                  className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
                 />
                 {validationErrors.openwa_base_url && (
-                  <p className="text-[10px] text-rose-400 mt-1 ml-1">{validationErrors.openwa_base_url[0]}</p>
+                  <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.openwa_base_url[0]}</p>
                 )}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
                   OpenWA API key
                 </label>
                 <input
@@ -215,22 +219,22 @@ const Settings = () => {
                   name="openwa_api_key"
                   onChange={handleChange}
                   placeholder="••••••••••••••••••••••••••••••••"
-                  className="w-full px-4 py-3 rounded-xl bg-slate-950/60 border border-slate-800 focus:border-indigo-500 text-slate-200 placeholder-slate-600 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all duration-200 text-sm"
+                  className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
                 />
               </div>
             </div>
           </div>
 
-          {/* Card: Poin Kapasitas Barang */}
-          <div className="bg-slate-900/20 border border-slate-800/60 rounded-2xl p-6 space-y-4 lg:col-span-2">
-            <div className="flex items-center space-x-2 border-b border-slate-800/40 pb-3">
-              <span className="text-xl">⚖️</span>
-              <h2 className="text-md font-bold text-slate-200">Bobot Kapasitas Poin Barang</h2>
+          {/* Card: Item Capacity Weight */}
+          <div className="bg-white border border-[#EEF2F7] rounded-2xl p-6 space-y-4 shadow-sm lg:col-span-2">
+            <div className="flex items-center space-x-2 border-b border-[#EEF2F7] pb-3">
+              <Scale className="w-5 h-5 text-[#0B2346]" />
+              <h2 className="text-md font-bold text-[#1F2937]">Bobot Kapasitas Poin Barang</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
                   Kecil
                 </label>
                 <input
@@ -239,12 +243,15 @@ const Settings = () => {
                   value={form.item_point_kecil}
                   onChange={handleChange}
                   min="1"
-                  className="w-full px-4 py-3 rounded-xl bg-slate-950/60 border border-slate-800 focus:border-indigo-500 text-slate-200 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all duration-200 text-sm"
+                  className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
                 />
+                {validationErrors.item_point_kecil && (
+                  <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.item_point_kecil[0]}</p>
+                )}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
                   Sedang
                 </label>
                 <input
@@ -253,12 +260,15 @@ const Settings = () => {
                   value={form.item_point_sedang}
                   onChange={handleChange}
                   min="1"
-                  className="w-full px-4 py-3 rounded-xl bg-slate-950/60 border border-slate-800 focus:border-indigo-500 text-slate-200 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all duration-200 text-sm"
+                  className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
                 />
+                {validationErrors.item_point_sedang && (
+                  <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.item_point_sedang[0]}</p>
+                )}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
                   Besar
                 </label>
                 <input
@@ -267,12 +277,15 @@ const Settings = () => {
                   value={form.item_point_besar}
                   onChange={handleChange}
                   min="1"
-                  className="w-full px-4 py-3 rounded-xl bg-slate-950/60 border border-slate-800 focus:border-indigo-500 text-slate-200 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all duration-200 text-sm"
+                  className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
                 />
+                {validationErrors.item_point_besar && (
+                  <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.item_point_besar[0]}</p>
+                )}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
                   Sangat Besar
                 </label>
                 <input
@@ -281,8 +294,11 @@ const Settings = () => {
                   value={form.item_point_sangat_besar}
                   onChange={handleChange}
                   min="1"
-                  className="w-full px-4 py-3 rounded-xl bg-slate-950/60 border border-slate-800 focus:border-indigo-500 text-slate-200 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all duration-200 text-sm"
+                  className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
                 />
+                {validationErrors.item_point_sangat_besar && (
+                  <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.item_point_sangat_besar[0]}</p>
+                )}
               </div>
             </div>
           </div>
@@ -292,14 +308,11 @@ const Settings = () => {
           <button
             type="submit"
             disabled={saving}
-            className="px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold text-sm transition-all duration-200 shadow-lg shadow-indigo-600/20 active:scale-[0.98] disabled:opacity-50 flex items-center space-x-2"
+            className="px-6 py-3 rounded-xl bg-[#0B2346] hover:bg-[#123564] text-white font-semibold text-sm transition-all duration-200 shadow-sm active:scale-[0.98] disabled:opacity-50 flex items-center space-x-2"
           >
             {saving ? (
               <>
-                <svg className="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                </svg>
+                <Loader2 className="animate-spin h-5 w-5 text-white" />
                 <span>Menyimpan...</span>
               </>
             ) : (

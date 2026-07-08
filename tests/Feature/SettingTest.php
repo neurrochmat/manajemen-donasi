@@ -129,7 +129,7 @@ class SettingTest extends TestCase
         $response = $this->actingAs($this->admin, 'sanctum')
             ->patchJson('/api/v1/admin/settings', [
                 'depot_latitude' => 'invalid-coordinate',
-                'item_point_kecil' => 0, // must be min 1
+                'item_point_kecil' => null, // must not be null
             ]);
 
         $response->assertStatus(422)
