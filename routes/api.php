@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\AdminDonationController;
 use App\Http\Controllers\Api\V1\VehicleController;
 use App\Http\Controllers\Api\V1\AdminDriverController;
+use App\Http\Controllers\Api\V1\AdminRouteController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -38,6 +39,11 @@ Route::prefix('v1')->group(function () {
             Route::get('/admin/drivers', [AdminDriverController::class, 'index']);
             Route::post('/admin/drivers', [AdminDriverController::class, 'store']);
             Route::patch('/admin/drivers/{id}/active', [AdminDriverController::class, 'updateActive']);
+
+            // Pickup Routing Management
+            Route::get('/admin/pickup-routes', [AdminRouteController::class, 'index']);
+            Route::get('/admin/pickup-routes/{id}', [AdminRouteController::class, 'show']);
+            Route::post('/admin/pickup-routes/generate', [AdminRouteController::class, 'generate']);
         });
     });
 });

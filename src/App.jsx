@@ -12,6 +12,9 @@ import DonationRequests from './pages/admin/DonationRequests';
 import DonationRequestDetail from './pages/admin/DonationRequestDetail';
 import Vehicles from './pages/admin/Vehicles';
 import Drivers from './pages/admin/Drivers';
+import PickupRoutes from './pages/admin/PickupRoutes';
+import GenerateRoute from './pages/admin/GenerateRoute';
+import PickupRouteDetail from './pages/admin/PickupRouteDetail';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -40,6 +43,9 @@ function App() {
               <Route path="/admin/donation-requests/:id" element={<DonationRequestDetail />} />
               <Route path="/admin/vehicles" element={<Vehicles />} />
               <Route path="/admin/drivers" element={<Drivers />} />
+              <Route path="/admin/pickup-routes" element={<PickupRoutes />} />
+              <Route path="/admin/pickup-routes/generate" element={<GenerateRoute />} />
+              <Route path="/admin/pickup-routes/:id" element={<PickupRouteDetail />} />
             </Route>
           </Route>
 

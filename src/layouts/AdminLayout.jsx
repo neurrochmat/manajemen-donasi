@@ -30,7 +30,7 @@ const AdminLayout = () => {
     { name: 'Donasi Masuk', path: '/admin/donation-requests', icon: Package, active: true },
     { name: 'Kendaraan', path: '/admin/vehicles', icon: Truck, active: true },
     { name: 'Driver', path: '/admin/drivers', icon: User, active: true },
-    { name: 'Rute Pickup', path: '#', icon: Map, active: false, label: 'Fase 5' },
+    { name: 'Rute Pickup', path: '/admin/pickup-routes', icon: Map, active: true },
     { name: 'Laporan', path: '#', icon: BarChart3, active: false, label: 'Fase 8' },
   ];
 
