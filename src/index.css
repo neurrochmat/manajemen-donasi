@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
 
 /* Custom scrollbars or globally applied styling can go here */
 html, body {
@@ -8,4 +9,15 @@ html, body {
   background-color: #0b0f19; /* premium sleek dark background */
   color: #f3f4f6;
   min-height: 100vh;
+}
+
+/* Leaflet map container overrides */
+.depot-map-container {
+  border-radius: 0.75rem;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+}
+
+.depot-map-container .leaflet-container {
+  border-radius: 0.75rem;
 }

@@ -141,14 +141,14 @@ const DonationRequests = () => {
               className="w-full px-3 py-2 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] text-sm text-slate-700 focus:border-[#245C99] outline-none"
             >
               <option value="">Semua Status</option>
-              <option value="menunggu_verifikasi">⏳ Menunggu Verifikasi</option>
-              <option value="terverifikasi">✅ Terverifikasi</option>
-              <option value="terjadwal">📅 Terjadwal</option>
-              <option value="dalam_pengiriman">📦 Dalam Pengiriman</option>
-              <option value="dalam_penjemputan">🚚 Dalam Penjemputan</option>
-              <option value="selesai">✨ Selesai</option>
-              <option value="gagal">❌ Gagal</option>
-              <option value="dibatalkan">🚫 Dibatalkan</option>
+              <option value="menunggu_verifikasi">Menunggu Verifikasi</option>
+              <option value="terverifikasi">Terverifikasi</option>
+              <option value="terjadwal">Terjadwal</option>
+              <option value="dalam_pengiriman">Dalam Pengiriman</option>
+              <option value="dalam_penjemputan">Dalam Penjemputan</option>
+              <option value="selesai">Selesai</option>
+              <option value="gagal">Gagal</option>
+              <option value="dibatalkan">Dibatalkan</option>
             </select>
           </div>
 

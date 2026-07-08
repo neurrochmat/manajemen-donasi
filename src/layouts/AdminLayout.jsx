@@ -9,7 +9,9 @@ import {
   BarChart3, 
   LogOut, 
   Gift,
-  LayoutDashboard
+  LayoutDashboard,
+  Menu,
+  PanelLeftClose
 } from 'lucide-react';
 import { logoutUser } from '../api/auth';
 
@@ -18,6 +20,7 @@ const AdminLayout = () => {
   const location = useLocation();
   const userName = localStorage.getItem('user_name') || 'Admin Utama';
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const handleLogout = async () => {
     if (confirm('Apakah Anda yakin ingin keluar dari sistem?')) {
@@ -55,9 +58,10 @@ const AdminLayout = () => {
 
       {/* Sidebar */}
       <aside className={`
-        fixed inset-y-0 left-0 transform md:relative md:translate-x-0 transition-transform duration-300 ease-in-out
-        w-64 bg-[#0B2346] border-r border-[#123564]/30 flex flex-col justify-between z-30
-        ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} md:flex
+        fixed inset-y-0 left-0 transform md:relative md:translate-x-0 transition-all duration-300 ease-in-out
+        bg-[#0B2346] border-r border-[#123564]/30 flex flex-col justify-between z-30
+        ${sidebarCollapsed ? 'md:w-0 md:overflow-hidden md:border-r-0' : 'w-64'}
+        ${mobileMenuOpen ? 'translate-x-0 w-64' : '-translate-x-full'} md:flex
       `}>
         <div>
           {/* Logo */}
@@ -131,12 +135,15 @@ const AdminLayout = () => {
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col overflow-x-hidden min-h-screen">
         {/* Top Navbar */}
-        <header className="hidden md:flex items-center justify-end p-4 border-b border-[#EEF2F7] bg-white sticky top-0 z-10">
-          <div className="flex items-center space-x-4">
-            <span className="text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">
-              System Online
-            </span>
-          </div>
+        <header className="hidden md:flex items-center justify-between p-4 border-b border-[#EEF2F7] bg-white sticky top-0 z-10">
+          <button
+            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+            className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors"
+            title={sidebarCollapsed ? 'Tampilkan sidebar' : 'Sembunyikan sidebar'}
+          >
+            {sidebarCollapsed ? <Menu className="w-5 h-5" /> : <PanelLeftClose className="w-5 h-5" />}
+          </button>
+          <div />
         </header>
 
         {/* Content Wrapper */}

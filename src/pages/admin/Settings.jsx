@@ -1,13 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { 
   MapPin, 
   MessageSquare, 
   Scale, 
   Sparkles, 
   AlertTriangle,
-  Loader2 
+  Loader2,
+  Search 
 } from 'lucide-react';
 import { fetchSettings, updateSettings } from '../../api/settings';
+import DepotMapPicker, { forwardGeocode } from '../../components/DepotMapPicker';
 
 const Settings = () => {
   const [loading, setLoading] = useState(true);
@@ -15,6 +17,8 @@ const Settings = () => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const [validationErrors, setValidationErrors] = useState({});
+  const [geocoding, setGeocoding] = useState(false);
+  const [geocodeError, setGeocodeError] = useState('');
 
   const [form, setForm] = useState({
     depot_latitude: '',
@@ -59,6 +63,43 @@ const Settings = () => {
       [name]: value,
     }));
   };
+
+  // Called when the map marker is clicked/dragged to a new position
+  const handleMapLocationChange = useCallback(({ lat, lng, address }) => {
+    setForm((prev) => ({
+      ...prev,
+      depot_latitude: lat,
+      depot_longitude: lng,
+      depot_address: address || prev.depot_address,
+    }));
+  }, []);
+
+  // Forward geocode: search for the address typed in the textarea
+  const handleSearchAddress = useCallback(async () => {
+    if (!form.depot_address || form.depot_address.trim().length < 3) {
+      setGeocodeError('Masukkan alamat minimal 3 karakter untuk mencari.');
+      return;
+    }
+    setGeocoding(true);
+    setGeocodeError('');
+    try {
+      const result = await forwardGeocode(form.depot_address);
+      if (result) {
+        setForm((prev) => ({
+          ...prev,
+          depot_latitude: result.lat.toFixed(7),
+          depot_longitude: result.lng.toFixed(7),
+          depot_address: result.display_name || prev.depot_address,
+        }));
+      } else {
+        setGeocodeError('Alamat tidak ditemukan. Coba perbaiki atau perjelas alamat.');
+      }
+    } catch {
+      setGeocodeError('Gagal mencari alamat. Periksa koneksi internet.');
+    } finally {
+      setGeocoding(false);
+    }
+  }, [form.depot_address]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -125,62 +166,94 @@ const Settings = () => {
         
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           
-          {/* Card: Depot Locations */}
-          <div className="bg-white border border-[#EEF2F7] rounded-2xl p-6 space-y-4 shadow-sm">
+          {/* Card: Depot Locations — full width for map */}
+          <div className="bg-white border border-[#EEF2F7] rounded-2xl p-6 space-y-4 shadow-sm lg:col-span-2">
             <div className="flex items-center space-x-2 border-b border-[#EEF2F7] pb-3">
               <MapPin className="w-5 h-5 text-[#0B2346]" />
               <h2 className="text-md font-bold text-[#1F2937]">Titik Koordinat & Alamat Depot</h2>
             </div>
 
-            <div className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
-                  Alamat Lengkap Depot
-                </label>
-                <textarea
-                  name="depot_address"
-                  value={form.depot_address}
-                  onChange={handleChange}
-                  placeholder="Masukkan alamat lengkap depot operasional..."
-                  rows="3"
-                  className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
-                />
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Left: Form fields */}
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                    Alamat Lengkap Depot
+                  </label>
+                  <textarea
+                    name="depot_address"
+                    value={form.depot_address}
+                    onChange={handleChange}
+                    placeholder="Masukkan alamat lengkap depot operasional..."
+                    rows="3"
+                    className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleSearchAddress}
+                    disabled={geocoding}
+                    className="mt-2 inline-flex items-center space-x-2 px-4 py-2 rounded-lg bg-[#245C99] hover:bg-[#1B4A7E] text-white text-xs font-semibold transition-all duration-200 active:scale-[0.97] disabled:opacity-50"
+                  >
+                    {geocoding ? (
+                      <Loader2 className="animate-spin h-3.5 w-3.5" />
+                    ) : (
+                      <Search className="h-3.5 w-3.5" />
+                    )}
+                    <span>{geocoding ? 'Mencari...' : 'Cari Alamat di Peta'}</span>
+                  </button>
+                  {geocodeError && (
+                    <p className="text-[11px] text-amber-600 mt-1.5 ml-0.5">{geocodeError}</p>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                      Latitude
+                    </label>
+                    <input
+                      type="text"
+                      name="depot_latitude"
+                      value={form.depot_latitude}
+                      onChange={handleChange}
+                      placeholder="-6.9900000"
+                      className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
+                    />
+                    {validationErrors.depot_latitude && (
+                      <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.depot_latitude[0]}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                      Longitude
+                    </label>
+                    <input
+                      type="text"
+                      name="depot_longitude"
+                      value={form.depot_longitude}
+                      onChange={handleChange}
+                      placeholder="110.4200000"
+                      className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
+                    />
+                    {validationErrors.depot_longitude && (
+                      <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.depot_longitude[0]}</p>
+                    )}
+                  </div>
+                </div>
+
+                <p className="text-[11px] text-slate-400 leading-relaxed">
+                  💡 Klik langsung di peta atau geser pin untuk memilih lokasi. Atau ketik alamat lalu tekan <strong>"Cari Alamat di Peta"</strong> untuk memindahkan pin secara otomatis.
+                </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
-                    Latitude
-                  </label>
-                  <input
-                    type="text"
-                    name="depot_latitude"
-                    value={form.depot_latitude}
-                    onChange={handleChange}
-                    placeholder="-6.9900000"
-                    className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
-                  />
-                  {validationErrors.depot_latitude && (
-                    <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.depot_latitude[0]}</p>
-                  )}
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
-                    Longitude
-                  </label>
-                  <input
-                    type="text"
-                    name="depot_longitude"
-                    value={form.depot_longitude}
-                    onChange={handleChange}
-                    placeholder="110.4200000"
-                    className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
-                  />
-                  {validationErrors.depot_longitude && (
-                    <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.depot_longitude[0]}</p>
-                  )}
-                </div>
+              {/* Right: Interactive Map */}
+              <div className="min-h-[350px]">
+                <DepotMapPicker
+                  latitude={form.depot_latitude}
+                  longitude={form.depot_longitude}
+                  onLocationChange={handleMapLocationChange}
+                />
               </div>
             </div>
           </div>
