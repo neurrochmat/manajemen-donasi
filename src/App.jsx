@@ -8,6 +8,8 @@ import ProtectedRoute from './components/ProtectedRoute';
 
 import Login from './pages/Login';
 import Settings from './pages/admin/Settings';
+import DonationRequests from './pages/admin/DonationRequests';
+import DonationRequestDetail from './pages/admin/DonationRequestDetail';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -32,6 +34,8 @@ function App() {
           <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
             <Route element={<AdminLayout />}>
               <Route path="/admin/settings" element={<Settings />} />
+              <Route path="/admin/donation-requests" element={<DonationRequests />} />
+              <Route path="/admin/donation-requests/:id" element={<DonationRequestDetail />} />
             </Route>
           </Route>
 

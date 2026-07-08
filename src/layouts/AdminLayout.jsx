@@ -27,7 +27,7 @@ const AdminLayout = () => {
 
   const navItems = [
     { name: 'Pengaturan', path: '/admin/settings', icon: Settings, active: true },
-    { name: 'Donasi Masuk', path: '#', icon: Package, active: false, label: 'Fase 3' },
+    { name: 'Donasi Masuk', path: '/admin/donation-requests', icon: Package, active: true },
     { name: 'Kendaraan', path: '#', icon: Truck, active: false, label: 'Fase 4' },
     { name: 'Driver', path: '#', icon: User, active: false, label: 'Fase 4' },
     { name: 'Rute Pickup', path: '#', icon: Map, active: false, label: 'Fase 5' },
