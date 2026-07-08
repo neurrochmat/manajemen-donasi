@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\VehicleController;
 use App\Http\Controllers\Api\V1\AdminDriverController;
 use App\Http\Controllers\Api\V1\AdminRouteController;
 use App\Http\Controllers\Api\V1\DriverTaskController;
+use App\Http\Controllers\Api\V1\AdminReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -52,6 +53,11 @@ Route::prefix('v1')->group(function () {
             Route::get('/admin/pickup-routes/{id}', [AdminRouteController::class, 'show']);
             Route::post('/admin/pickup-routes/generate', [AdminRouteController::class, 'generate']);
             Route::patch('/admin/pickup-routes/{id}/assign', [AdminRouteController::class, 'assign']);
+
+            // Reports Management
+            Route::get('/admin/reports/summary', [AdminReportController::class, 'summary']);
+            Route::get('/admin/reports/export/excel', [AdminReportController::class, 'exportExcel']);
+            Route::get('/admin/reports/export/pdf', [AdminReportController::class, 'exportPdf']);
         });
     });
 });

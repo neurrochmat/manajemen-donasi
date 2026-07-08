@@ -16,6 +16,7 @@ import Drivers from './pages/admin/Drivers';
 import PickupRoutes from './pages/admin/PickupRoutes';
 import GenerateRoute from './pages/admin/GenerateRoute';
 import PickupRouteDetail from './pages/admin/PickupRouteDetail';
+import Reports from './pages/admin/Reports';
 
 import DriverTasks from './pages/driver/Tasks';
 import DriverTaskDetail from './pages/driver/TaskDetail';
@@ -50,6 +51,7 @@ function App() {
               <Route path="/admin/pickup-routes" element={<PickupRoutes />} />
               <Route path="/admin/pickup-routes/generate" element={<GenerateRoute />} />
               <Route path="/admin/pickup-routes/:id" element={<PickupRouteDetail />} />
+              <Route path="/admin/reports" element={<Reports />} />
             </Route>
           </Route>
 
