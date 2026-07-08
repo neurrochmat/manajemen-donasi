@@ -1,10 +1,14 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\PublicDonationController;
 use App\Http\Controllers\Api\V1\SettingController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
+    // Public routes
+    Route::post('/public/donations', [PublicDonationController::class, 'submit']);
+
     // Auth routes
     Route::post('/auth/login', [AuthController::class, 'login']);
 
