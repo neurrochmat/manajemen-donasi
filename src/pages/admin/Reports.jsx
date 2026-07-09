@@ -97,13 +97,13 @@ const Reports = () => {
   const formatMethodLabel = (method) => {
     switch (method) {
       case 'diantar_langsung':
-        return '📦 Diantar Langsung';
+        return 'Diantar Langsung';
       case 'ojek_online':
-        return '🛵 Ojek Online';
+        return 'Ojek Online';
       case 'ekspedisi':
-        return '🚚 Ekspedisi';
+        return 'Ekspedisi';
       case 'pickup':
-        return '🏃 Layanan Penjemputan (Pickup)';
+        return 'Layanan Penjemputan (Pickup)';
       default:
         return method;
     }

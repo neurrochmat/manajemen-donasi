@@ -6,7 +6,8 @@ import {
   Sparkles, 
   AlertTriangle,
   Loader2,
-  Search 
+  Search,
+  Info
 } from 'lucide-react';
 import { fetchSettings, updateSettings } from '../../api/settings';
 import DepotMapPicker, { forwardGeocode } from '../../components/DepotMapPicker';
@@ -103,6 +104,7 @@ const Settings = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (saving) return;
     setSaving(true);
     setError('');
     setSuccess(false);
@@ -242,8 +244,9 @@ const Settings = () => {
                   </div>
                 </div>
 
-                <p className="text-[11px] text-slate-400 leading-relaxed">
-                  💡 Klik langsung di peta atau geser pin untuk memilih lokasi. Atau ketik alamat lalu tekan <strong>"Cari Alamat di Peta"</strong> untuk memindahkan pin secara otomatis.
+                <p className="text-[11px] text-slate-400 leading-relaxed flex items-start gap-1">
+                  <Info className="w-3.5 h-3.5 text-[#0D7377] shrink-0 mt-0.5" />
+                  <span>Klik langsung di peta atau geser pin untuk memilih lokasi. Atau ketik alamat lalu tekan <strong>"Cari Alamat di Peta"</strong> untuk memindahkan pin secara otomatis.</span>
                 </p>
               </div>
 

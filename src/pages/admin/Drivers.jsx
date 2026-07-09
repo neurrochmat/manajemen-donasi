@@ -65,6 +65,7 @@ const Drivers = () => {
 
   const handleRegister = async (e) => {
     e.preventDefault();
+    if (modalLoading) return;
     setModalLoading(true);
     setFormErrors({});
     setSuccessMsg('');

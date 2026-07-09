@@ -6,6 +6,7 @@ import AuthLayout from './layouts/AuthLayout';
 import AdminLayout from './layouts/AdminLayout';
 import DriverLayout from './layouts/DriverLayout';
 import ProtectedRoute from './components/ProtectedRoute';
+import PublicLayout from './layouts/PublicLayout';
 
 import Login from './pages/Login';
 import Settings from './pages/admin/Settings';
@@ -22,6 +23,9 @@ import Dashboard from './pages/admin/Dashboard';
 import DriverTasks from './pages/driver/Tasks';
 import DriverTaskDetail from './pages/driver/TaskDetail';
 
+import LandingPage from './pages/LandingPage';
+import PublicDonationForm from './pages/PublicDonationForm';
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -36,6 +40,12 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <Router>
         <Routes>
+          {/* Public / Guest Routes */}
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/donasi" element={<PublicDonationForm />} />
+          </Route>
+
           {/* Public / Auth Routes */}
           <Route element={<AuthLayout />}>
             <Route path="/login" element={<Login />} />
@@ -66,8 +76,7 @@ function App() {
           </Route>
 
           {/* Root Fallback Redirect */}
-          <Route path="/" element={<Navigate to="/login" replace />} />
-          <Route path="*" element={<Navigate to="/login" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Router>
     </QueryClientProvider>
@@ -75,3 +84,4 @@ function App() {
 }
 
 export default App;
+

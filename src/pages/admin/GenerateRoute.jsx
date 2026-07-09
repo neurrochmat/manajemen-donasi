@@ -124,6 +124,7 @@ const GenerateRoute = () => {
   const handleGenerate = async (e) => {
     e.preventDefault();
     if (!routeDate || !vehicleId) return;
+    if (submitLoading) return;
 
     setSubmitLoading(true);
     setError('');
@@ -299,7 +300,10 @@ const GenerateRoute = () => {
                 <p>Armada Kapasitas: <strong>{maxCapacity} pt</strong></p>
                 <p>Tercentang Manual: <strong className={isOverCapacity ? 'text-red-600 font-extrabold' : 'text-slate-800'}>{capacityPointsSelected} pt</strong></p>
                 {isOverCapacity && (
-                  <p className="font-bold text-red-600 mt-1">⚠️ Melebihi kapasitas muatan kendaraan!</p>
+                  <p className="font-bold text-red-600 mt-1 flex items-center gap-1">
+                    <AlertTriangle className="w-3.5 h-3.5" />
+                    <span>Melebihi kapasitas muatan kendaraan!</span>
+                  </p>
                 )}
               </div>
             )}

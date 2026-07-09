@@ -10,7 +10,8 @@ import {
   Loader2,
   ChevronLeft,
   ChevronRight,
-  Eye
+  Eye,
+  AlertCircle
 } from 'lucide-react';
 
 const DonationRequests = () => {
@@ -88,10 +89,10 @@ const DonationRequests = () => {
 
   const getMethodLabel = (method) => {
     switch (method) {
-      case 'pickup': return '🚚 Pickup';
-      case 'drop_off': return '🏬 Drop Off';
-      case 'ojek_online': return '🛵 Ojol';
-      case 'ekspedisi': return '📦 Ekspedisi';
+      case 'pickup': return 'Pickup';
+      case 'drop_off': return 'Drop Off';
+      case 'ojek_online': return 'Ojol';
+      case 'ekspedisi': return 'Ekspedisi';
       default: return method;
     }
   };
@@ -161,10 +162,10 @@ const DonationRequests = () => {
               className="w-full px-3 py-2 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] text-sm text-slate-700 focus:border-[#245C99] outline-none"
             >
               <option value="">Semua Metode</option>
-              <option value="pickup">🚚 Pickup</option>
-              <option value="drop_off">🏬 Drop Off</option>
-              <option value="ojek_online">🛵 Ojol</option>
-              <option value="ekspedisi">📦 Ekspedisi</option>
+              <option value="pickup">Pickup</option>
+              <option value="drop_off">Drop Off</option>
+              <option value="ojek_online">Ojol</option>
+              <option value="ekspedisi">Ekspedisi</option>
             </select>
           </div>
 
@@ -228,8 +229,9 @@ const DonationRequests = () => {
             <span className="text-slate-500 text-sm">Memuat data permintaan donasi...</span>
           </div>
         ) : error ? (
-          <div className="p-12 text-center text-rose-600 font-medium">
-            ⚠️ {error}
+          <div className="p-12 text-center text-rose-600 font-medium flex items-center justify-center space-x-2">
+            <AlertCircle className="w-5 h-5 text-rose-500" />
+            <span>{error}</span>
           </div>
         ) : data.items.length === 0 ? (
           <div className="p-16 text-center text-slate-500">

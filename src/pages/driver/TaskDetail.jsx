@@ -75,6 +75,7 @@ const TaskDetail = () => {
   };
 
   const handleUpdateStatus = async (stopId, status, extra = {}) => {
+    if (actionLoading) return;
     setActionLoading(true);
     try {
       const response = await updateStopStatus(stopId, {

@@ -57,6 +57,7 @@ const DonationRequestDetail = () => {
   }, [id]);
 
   const handleVerify = async (action) => {
+    if (actionLoading) return;
     setActionLoading(true);
     setActionError('');
     setSuccessMsg('');
@@ -85,6 +86,7 @@ const DonationRequestDetail = () => {
   const handleUpdateStatus = async (e) => {
     e.preventDefault();
     if (!targetStatus) return;
+    if (actionLoading) return;
     
     setActionLoading(true);
     setActionError('');
@@ -137,10 +139,10 @@ const DonationRequestDetail = () => {
 
   const getMethodLabel = (method) => {
     switch (method) {
-      case 'pickup': return '🚚 Pickup (Penjemputan Armada)';
-      case 'drop_off': return '🏬 Drop Off (Datang Langsung)';
-      case 'ojek_online': return '🛵 Ojol (Kurir Ojek Online)';
-      case 'ekspedisi': return '📦 Ekspedisi (Kurir Logistik)';
+      case 'pickup': return 'Pickup (Penjemputan Armada)';
+      case 'drop_off': return 'Drop Off (Datang Langsung)';
+      case 'ojek_online': return 'Ojol (Kurir Ojek Online)';
+      case 'ekspedisi': return 'Ekspedisi (Kurir Logistik)';
       default: return method;
     }
   };

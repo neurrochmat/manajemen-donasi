@@ -17,7 +17,10 @@ import {
   Loader2,
   AlertTriangle,
   ChevronRight,
-  TrendingUp
+  TrendingUp,
+  Package,
+  Smartphone,
+  Clock
 } from 'lucide-react';
 
 const Dashboard = () => {
@@ -291,7 +294,9 @@ const Dashboard = () => {
                       <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Diantar Langsung</p>
                       <h4 className="text-base font-bold text-[#0B2346] mt-0.5">{data.donation_methods_today.diantar_langsung}</h4>
                     </div>
-                    <span className="text-lg">📦</span>
+                    <div className="p-2 bg-slate-100 text-slate-500 rounded-lg">
+                      <Package className="w-4 h-4" />
+                    </div>
                   </div>
 
                   {/* Ojek Online */}
@@ -300,7 +305,9 @@ const Dashboard = () => {
                       <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Ojek Online</p>
                       <h4 className="text-base font-bold text-[#0B2346] mt-0.5">{data.donation_methods_today.ojek_online}</h4>
                     </div>
-                    <span className="text-lg">🛵</span>
+                    <div className="p-2 bg-slate-100 text-slate-500 rounded-lg">
+                      <Smartphone className="w-4 h-4" />
+                    </div>
                   </div>
 
                   {/* Ekspedisi */}
@@ -309,7 +316,9 @@ const Dashboard = () => {
                       <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Ekspedisi</p>
                       <h4 className="text-base font-bold text-[#0B2346] mt-0.5">{data.donation_methods_today.ekspedisi}</h4>
                     </div>
-                    <span className="text-lg">🚚</span>
+                    <div className="p-2 bg-slate-100 text-slate-500 rounded-lg">
+                      <Truck className="w-4 h-4" />
+                    </div>
                   </div>
 
                   {/* Pickup */}
@@ -318,7 +327,9 @@ const Dashboard = () => {
                       <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Layanan Pickup</p>
                       <h4 className="text-base font-bold text-[#0B2346] mt-0.5">{data.donation_methods_today.pickup}</h4>
                     </div>
-                    <span className="text-lg">🏃</span>
+                    <div className="p-2 bg-slate-100 text-slate-500 rounded-lg">
+                      <Clock className="w-4 h-4" />
+                    </div>
                   </div>
 
                 </div>

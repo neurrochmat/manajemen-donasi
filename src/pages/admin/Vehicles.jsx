@@ -81,6 +81,7 @@ const Vehicles = () => {
 
   const handleSave = async (e) => {
     e.preventDefault();
+    if (modalLoading) return;
     setModalLoading(true);
     setFormErrors({});
     setSuccessMsg('');

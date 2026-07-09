@@ -11,7 +11,8 @@ import {
   Eye,
   Check,
   Truck,
-  User
+  User,
+  AlertCircle
 } from 'lucide-react';
 
 const PickupRoutes = () => {
@@ -114,11 +115,11 @@ const PickupRoutes = () => {
               className="w-full px-3 py-2 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] text-sm text-slate-700 focus:border-[#245C99] outline-none"
             >
               <option value="">Semua Status</option>
-              <option value="draft">📁 Draft</option>
-              <option value="dijadwalkan">📅 Dijadwalkan</option>
-              <option value="dalam_perjalanan">🚚 Dalam Perjalanan</option>
-              <option value="selesai">✨ Selesai</option>
-              <option value="dibatalkan">🚫 Dibatalkan</option>
+              <option value="draft">Draft</option>
+              <option value="dijadwalkan">Dijadwalkan</option>
+              <option value="dalam_perjalanan">Dalam Perjalanan</option>
+              <option value="selesai">Selesai</option>
+              <option value="dibatalkan">Dibatalkan</option>
             </select>
           </div>
 
@@ -152,8 +153,9 @@ const PickupRoutes = () => {
             <span className="text-slate-500 text-sm">Memuat daftar rute...</span>
           </div>
         ) : error ? (
-          <div className="p-12 text-center text-rose-600 font-medium">
-            ⚠️ {error}
+          <div className="p-12 text-center text-rose-600 font-medium flex items-center justify-center space-x-2">
+            <AlertCircle className="w-5 h-5 text-rose-500" />
+            <span>{error}</span>
           </div>
         ) : routes.length === 0 ? (
           <div className="p-16 text-center text-slate-500">

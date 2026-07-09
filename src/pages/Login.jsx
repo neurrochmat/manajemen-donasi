@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { loginUser } from '../api/auth';
+import { Gift, AlertCircle, Loader2 } from 'lucide-react';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -25,6 +26,7 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
     setError('');
     setValidationErrors({});
@@ -61,27 +63,29 @@ const Login = () => {
   };
 
   return (
-    <div className="bg-slate-900/40 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-8 shadow-2xl relative">
-      {/* Decorative top highlight */}
-      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-emerald-500 rounded-t-2xl" />
+    <div className="bg-white border border-slate-200/80 rounded-2xl p-8 shadow-md relative">
+      {/* Decorative top accent bar */}
+      <div className="absolute top-0 left-0 right-0 h-1 bg-[#0D7377] rounded-t-2xl" />
 
       <div className="text-center mb-8">
-        <span className="text-4xl inline-block mb-3 animate-pulse">🎁</span>
-        <h1 className="text-2xl font-bold text-slate-100 tracking-tight">Selamat Datang</h1>
-        <p className="text-sm text-slate-400 mt-1">Masuk ke panel manajemen donasi barang</p>
+        <div className="w-12 h-12 rounded-xl bg-[#0D7377]/10 text-[#0D7377] flex items-center justify-center mx-auto mb-4">
+          <Gift className="w-6 h-6" />
+        </div>
+        <h1 className="text-xl font-bold text-slate-800 tracking-tight">Selamat Datang</h1>
+        <p className="text-xs text-slate-500 mt-1">Masuk ke panel manajemen internal Donasi Barang</p>
       </div>
 
       {error && (
-        <div className="mb-6 p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs flex items-start space-x-2 animate-shake">
-          <span>⚠️</span>
+        <div className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-100 text-rose-800 text-xs flex items-start space-x-2">
+          <AlertCircle className="w-4.5 h-4.5 text-rose-600 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
-          <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
-            Email address
+          <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+            Alamat Email
           </label>
           <input
             type="email"
@@ -89,18 +93,17 @@ const Login = () => {
             onChange={(e) => setEmail(e.target.value)}
             required
             placeholder="admin@domain.com"
-            className={`w-full px-4 py-3 rounded-xl bg-slate-950/60 border ${
-              validationErrors.email ? 'border-rose-500/60' : 'border-slate-800 focus:border-indigo-500'
-            } text-slate-200 placeholder-slate-600 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all duration-200 text-sm`}
+            className={`w-full px-4 py-3 rounded-xl border ${validationErrors.email ? 'border-rose-400 focus:ring-rose-500/10' : 'border-slate-200 focus:border-[#0D7377] focus:ring-[#0D7377]/10'
+              } text-slate-800 placeholder-slate-400 focus:ring-4 outline-none transition-all duration-200 text-sm`}
           />
           {validationErrors.email && (
-            <p className="text-[10px] text-rose-400 mt-1.5 ml-1">{validationErrors.email[0]}</p>
+            <p className="text-[10px] text-rose-500 mt-1.5 ml-1">{validationErrors.email[0]}</p>
           )}
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
-            Password
+          <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+            Kata Sandi
           </label>
           <input
             type="password"
@@ -108,26 +111,22 @@ const Login = () => {
             onChange={(e) => setPassword(e.target.value)}
             required
             placeholder="••••••••"
-            className={`w-full px-4 py-3 rounded-xl bg-slate-950/60 border ${
-              validationErrors.password ? 'border-rose-500/60' : 'border-slate-800 focus:border-indigo-500'
-            } text-slate-200 placeholder-slate-600 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all duration-200 text-sm`}
+            className={`w-full px-4 py-3 rounded-xl border ${validationErrors.password ? 'border-rose-400 focus:ring-rose-500/10' : 'border-slate-200 focus:border-[#0D7377] focus:ring-[#0D7377]/10'
+              } text-slate-800 placeholder-slate-400 focus:ring-4 outline-none transition-all duration-200 text-sm`}
           />
           {validationErrors.password && (
-            <p className="text-[10px] text-rose-400 mt-1.5 ml-1">{validationErrors.password[0]}</p>
+            <p className="text-[10px] text-rose-500 mt-1.5 ml-1">{validationErrors.password[0]}</p>
           )}
         </div>
 
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-3.5 px-4 mt-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-medium text-sm transition-all duration-200 shadow-lg shadow-indigo-600/20 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center space-x-2"
+          className="w-full py-3.5 px-4 mt-2 rounded-xl bg-[#0B2346] hover:bg-[#123564] text-white font-bold text-sm transition-all duration-200 shadow-sm active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center space-x-2 cursor-pointer"
         >
           {loading ? (
             <>
-              <svg className="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-              </svg>
+              <Loader2 className="animate-spin h-4 w-4 text-white" />
               <span>Memproses...</span>
             </>
           ) : (
@@ -136,9 +135,9 @@ const Login = () => {
         </button>
       </form>
 
-      <div className="mt-8 pt-6 border-t border-slate-800/40 text-center">
-        <p className="text-xs text-slate-500">
-          Sistem Manajemen Donasi Barang MVP &copy; 2026
+      <div className="mt-8 pt-6 border-t border-slate-100 text-center">
+        <p className="text-[10px] text-slate-400">
+          Sistem Manajemen Donasi Barang &copy; {new Date().getFullYear()}
         </p>
       </div>
     </div>
@@ -146,3 +145,4 @@ const Login = () => {
 };
 
 export default Login;
+
