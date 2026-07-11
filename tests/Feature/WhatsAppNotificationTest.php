@@ -299,4 +299,24 @@ class WhatsAppNotificationTest extends TestCase
         $response->assertStatus(200);
         Queue::assertPushed(SendWhatsAppNotificationJob::class);
     }
+
+    /**
+     * Test driver completes trip dispatches notification job to donor.
+     */
+    public function test_driver_completes_trip_dispatches_notification_job_to_donor()
+    {
+        Queue::fake();
+
+        // First transition to dalam_perjalanan (valid matrix state transition)
+        $this->stop->stop_status = 'dalam_perjalanan';
+        $this->stop->save();
+
+        $response = $this->actingAs($this->driver, 'sanctum')
+            ->patchJson("/api/v1/driver/pickup-route-stops/{$this->stop->id}/status", [
+                'stop_status' => 'selesai',
+            ]);
+
+        $response->assertStatus(200);
+        Queue::assertPushed(SendWhatsAppNotificationJob::class);
+    }
 }

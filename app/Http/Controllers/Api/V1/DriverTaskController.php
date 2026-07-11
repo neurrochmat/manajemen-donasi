@@ -249,6 +249,20 @@ class DriverTaskController extends Controller
                 );
             }
 
+            if ($target === 'selesai' && $donationRequest) {
+                \App\Jobs\SendWhatsAppNotificationJob::dispatch(
+                    'pickup_completed',
+                    $donationRequest->donor_phone,
+                    [
+                        'donor_name' => $donationRequest->donor_name,
+                        'request_code' => $donationRequest->request_code
+                    ],
+                    $donationRequest->id,
+                    $route->id,
+                    $request->user()->id
+                );
+            }
+
             if ($target === 'gagal') {
                 $admin = \App\Models\User::where('role', 'admin')
                     ->where('is_active', true)

@@ -51,4 +51,12 @@ class WhatsAppMessageFormatter
     {
         return "Halo {$name}, driver kami ({$driver}) sedang dalam perjalanan menuju lokasi Anda menggunakan kendaraan {$vehicle} ({$plateNumber}). Mohon bersiap-siap. Jika ada yang ditanyakan silakan tanyakan ke nomor ini, nanti admin kami yang akan membalasnya. Terima kasih!";
     }
+
+    /**
+     * Format pickup completed message (for donor)
+     */
+    public static function pickupCompleted(string $name, string $code): string
+    {
+        return "Halo {$name}, penjemputan donasi {$code} Anda telah selesai dilakukan oleh driver kami. Terima kasih banyak atas kedermawanan Anda mendonasikan barang tersebut!";
+    }
 }
