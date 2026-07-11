@@ -1,9 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { MapContainer, TileLayer, Marker, Polyline, Popup, useMap } from 'react-leaflet';
+import L from 'leaflet';
 import { fetchVehicles } from '../../api/vehicles';
 import { fetchDrivers } from '../../api/drivers';
 import { fetchAdminDonations } from '../../api/donations';
 import { generatePickupRoute } from '../../api/routes';
+import { fetchSettings } from '../../api/settings';
 import { 
   ArrowLeft, 
   Map, 
@@ -17,11 +20,84 @@ import {
   Info
 } from 'lucide-react';
 
+// Fix Leaflet marker icon asset issue
+import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
+import markerIcon from 'leaflet/dist/images/marker-icon.png';
+import markerShadow from 'leaflet/dist/images/marker-shadow.png';
+
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: markerIcon2x,
+  iconUrl: markerIcon,
+  shadowUrl: markerShadow,
+});
+
+// Custom numbered pin icon for route stops
+const createNumberedIcon = (number, color) => {
+  return L.divIcon({
+    className: 'custom-numbered-marker',
+    html: `<div style="
+      background: ${color};
+      color: white;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      border: 2px solid white;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      font-family: 'Inter', system-ui, sans-serif;
+    ">${number}</div>`,
+    iconSize: [26, 26],
+    iconAnchor: [13, 13],
+    popupAnchor: [0, -13],
+  });
+};
+
+// Special icon for depot
+const kantorIcon = L.divIcon({
+  className: 'custom-kantor-marker',
+  html: `<div style="
+    background: #0B2346;
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 700;
+    border: 2px solid white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+    font-family: 'Inter', system-ui, sans-serif;
+  ">🏢</div>`,
+  iconSize: [32, 32],
+  iconAnchor: [16, 16],
+  popupAnchor: [0, -16],
+});
+
+// Helper component to auto-fit map bounds
+const FitBounds = ({ bounds }) => {
+  const map = useMap();
+  useEffect(() => {
+    if (bounds && bounds.length > 0) {
+      const leafletBounds = L.latLngBounds(bounds);
+      map.fitBounds(leafletBounds, { padding: [40, 40], maxZoom: 15 });
+    }
+  }, [bounds, map]);
+  return null;
+};
+
 const GenerateRoute = () => {
   const navigate = useNavigate();
   const [vehicles, setVehicles] = useState([]);
   const [drivers, setDrivers] = useState([]);
   const [candidates, setCandidates] = useState([]);
+  const [depotCoords, setDepotCoords] = useState([-6.99, 110.42]);
   
   const [loading, setLoading] = useState(true);
   const [candidatesLoading, setCandidatesLoading] = useState(false);
@@ -37,6 +113,57 @@ const GenerateRoute = () => {
   const [useBackupDate, setUseBackupDate] = useState(false);
   const [selectedRequestIds, setSelectedRequestIds] = useState([]);
 
+  // Calculate coordinates and routing for selected stops
+  const routePreview = useMemo(() => {
+    if (selectedRequestIds.length === 0) return { coords: [], stops: [], bounds: [] };
+    
+    const depotLat = depotCoords[0];
+    const depotLng = depotCoords[1];
+    const depot = { latitude: depotLat, longitude: depotLng };
+
+    const selectedCandidates = candidates.filter(c => selectedRequestIds.includes(c.id));
+    
+    // Nearest Neighbor sort starting from depot
+    const sorted = [];
+    let current = depot;
+    const unvisited = [...selectedCandidates];
+
+    while (unvisited.length > 0) {
+      let nearestIndex = 0;
+      let minDistance = Infinity;
+
+      for (let i = 0; i < unvisited.length; i++) {
+        const candidate = unvisited[i];
+        const dx = parseFloat(candidate.latitude) - current.latitude;
+        const dy = parseFloat(candidate.longitude) - current.longitude;
+        const dist = dx * dx + dy * dy;
+        
+        if (dist < minDistance) {
+          minDistance = dist;
+          nearestIndex = i;
+        }
+      }
+
+      current = unvisited[nearestIndex];
+      sorted.push({
+        ...current,
+        latitude: parseFloat(current.latitude),
+        longitude: parseFloat(current.longitude)
+      });
+      unvisited.splice(nearestIndex, 1);
+    }
+
+    const coords = [
+      [depotLat, depotLng],
+      ...sorted.map(s => [s.latitude, s.longitude]),
+      [depotLat, depotLng]
+    ];
+
+    const bounds = [[depotLat, depotLng], ...sorted.map(s => [s.latitude, s.longitude])];
+
+    return { coords, stops: sorted, bounds };
+  }, [selectedRequestIds, candidates, depotCoords]);
+
   useEffect(() => {
     const loadFormOptions = async () => {
       setLoading(true);
@@ -44,10 +171,19 @@ const GenerateRoute = () => {
       try {
         const vRes = await fetchVehicles();
         const dRes = await fetchDrivers();
+        const sRes = await fetchSettings();
         
         // Filter only active vehicles and active drivers
         setVehicles((vRes.data || []).filter(v => v.status === 'aktif'));
         setDrivers((dRes.data || []).filter(d => d.is_active));
+
+        if (sRes.success && sRes.data) {
+          const lat = parseFloat(sRes.data.depot_latitude);
+          const lng = parseFloat(sRes.data.depot_longitude);
+          if (!isNaN(lat) && !isNaN(lng)) {
+            setDepotCoords([lat, lng]);
+          }
+        }
       } catch (err) {
         setError('Gagal memuat opsi kendaraan atau driver.');
       } finally {
@@ -319,8 +455,76 @@ const GenerateRoute = () => {
           </div>
         </div>
 
-        {/* Right 2 Columns: Candidate Requests Selection */}
+        {/* Right 2 Columns: Map Preview & Candidate Requests Selection */}
         <div className="lg:col-span-2 space-y-6">
+          
+          {/* Map Preview Card */}
+          <div className="bg-white border border-[#EEF2F7] rounded-2xl p-6 shadow-sm space-y-4">
+            <h2 className="text-sm font-bold text-[#1F2937] border-b border-[#EEF2F7] pb-3 flex items-center gap-1.5">
+              <Map className="w-5 h-5 text-[#0B2346]" /> Preview Rute Penjemputan di Peta
+            </h2>
+            {selectedRequestIds.length === 0 ? (
+              <div className="flex flex-col items-center justify-center h-[260px] bg-slate-50 border border-dashed border-slate-200 rounded-xl text-slate-400 text-xs p-6 text-center">
+                <Map className="w-8 h-8 text-slate-300 mb-2" />
+                <p className="font-semibold text-slate-500">Peta Belum Tersedia</p>
+                <p className="mt-0.5 max-w-[280px]">Pilih tanggal rute lalu centang minimal 1 kandidat permintaan donasi di bawah untuk mempratinjau jalur penjemputan.</p>
+              </div>
+            ) : (
+              <div className="h-[320px] rounded-xl overflow-hidden border border-slate-200 shadow-sm relative" style={{ zIndex: 1 }}>
+                <MapContainer
+                  center={depotCoords}
+                  zoom={12}
+                  scrollWheelZoom={true}
+                  style={{ height: '100%', width: '100%' }}
+                >
+                  <TileLayer
+                    attribution='&copy; OpenStreetMap contributors'
+                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                  />
+                  <FitBounds bounds={routePreview.bounds} />
+                  
+                  {/* Polyline route line */}
+                  <Polyline
+                    positions={routePreview.coords}
+                    pathOptions={{
+                      color: '#245C99',
+                      weight: 3,
+                      opacity: 0.8,
+                      dashArray: '8, 6'
+                    }}
+                  />
+
+                  {/* Depot Marker */}
+                  <Marker position={depotCoords} icon={kantorIcon}>
+                    <Popup>
+                      <div className="text-xs">
+                        <p className="font-bold text-[#0B2346]">Depot Donasi (Mulai/Selesai)</p>
+                      </div>
+                    </Popup>
+                  </Marker>
+
+                  {/* Numbered Stops Markers */}
+                  {routePreview.stops.map((stop, idx) => (
+                    <Marker
+                      key={stop.id}
+                      position={[stop.latitude, stop.longitude]}
+                      icon={createNumberedIcon(idx + 1, '#10b981')}
+                    >
+                      <Popup>
+                        <div className="text-xs space-y-1">
+                          <p className="font-bold text-[#0B2346]">{stop.request_code}</p>
+                          <p className="font-semibold text-slate-800">{stop.donor_name}</p>
+                          <p className="text-slate-500 leading-normal">{stop.address_text}</p>
+                          <p className="text-[10px] text-emerald-600 font-bold">Urutan Stop ke-{idx + 1}</p>
+                        </div>
+                      </Popup>
+                    </Marker>
+                  ))}
+                </MapContainer>
+              </div>
+            )}
+          </div>
+
           <div className="bg-white border border-[#EEF2F7] rounded-2xl p-6 shadow-sm space-y-4">
             <div className="flex items-center justify-between border-b border-[#EEF2F7] pb-3">
               <h2 className="text-sm font-bold text-[#1F2937]">Kandidat Request Tersedia ({candidates.length})</h2>

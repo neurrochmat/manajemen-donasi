@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
-  fetchAdminDonations 
+  fetchAdminDonations,
+  fetchAdminDonationDetail
 } from '../../api/donations';
 import { 
   Search, 
@@ -11,14 +12,37 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
-  AlertCircle
+  AlertCircle,
+  Plus,
+  Edit
 } from 'lucide-react';
+import DonationRequestFormModal from '../../components/DonationRequestFormModal';
 
 const DonationRequests = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [data, setData] = useState({ items: [], meta: { current_page: 1, per_page: 10, total: 0 } });
+  
+  // Modal states
+  const [modalOpen, setModalOpen] = useState(false);
+  const [selectedDonation, setSelectedDonation] = useState(null);
+  const [fetchingDetailId, setFetchingDetailId] = useState(null);
+
+  const handleEditClick = async (item) => {
+    setFetchingDetailId(item.id);
+    try {
+      const response = await fetchAdminDonationDetail(item.id);
+      if (response.success && response.data) {
+        setSelectedDonation(response.data);
+        setModalOpen(true);
+      }
+    } catch (err) {
+      alert('Gagal mengambil detail donasi.');
+    } finally {
+      setFetchingDetailId(null);
+    }
+  };
   
   // Filter states
   const [status, setStatus] = useState('');
@@ -123,6 +147,13 @@ const DonationRequests = () => {
           <h1 className="text-2xl font-bold tracking-tight text-[#1F2937]">Daftar Permintaan Donasi</h1>
           <p className="text-sm text-slate-500 mt-1">Pantau, verifikasi, dan kelola seluruh pengajuan donasi barang dari donatur.</p>
         </div>
+        <button
+          onClick={() => { setSelectedDonation(null); setModalOpen(true); }}
+          className="self-start md:self-auto inline-flex items-center space-x-2 px-5 py-2.5 bg-[#245C99] hover:bg-[#1B4A7E] text-white rounded-xl text-sm font-bold shadow-sm transition-all duration-200 active:scale-[0.97]"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Tambah Donasi</span>
+        </button>
       </div>
 
       {/* Filter Card */}
@@ -277,19 +308,42 @@ const DonationRequests = () => {
                       </span>
                     </td>
                     <td className="p-4 text-center pr-6">
-                      <button
-                        onClick={() => navigate(`/admin/donation-requests/${item.id}`)}
-                        className="p-2 rounded-lg border border-[#D1D5DB] text-[#0B2346] hover:bg-[#0B2346] hover:text-white transition-all flex items-center justify-center mx-auto space-x-1"
-                        title="Lihat Detail"
-                      >
-                        <Eye className="w-4 h-4" />
-                        <span className="text-xs font-semibold px-1">Detail</span>
-                      </button>
+                      <div className="flex items-center justify-center space-x-2">
+                        <button
+                          onClick={() => navigate(`/admin/donation-requests/${item.id}`)}
+                          className="p-2 rounded-lg border border-[#D1D5DB] text-[#0B2346] hover:bg-[#0B2346] hover:text-white transition-all flex items-center justify-center space-x-1"
+                          title="Lihat Detail"
+                        >
+                          <Eye className="w-4 h-4" />
+                          <span className="text-xs font-semibold px-1">Detail</span>
+                        </button>
+                        <button
+                          onClick={() => handleEditClick(item)}
+                          disabled={fetchingDetailId === item.id}
+                          className="p-2 rounded-lg border border-amber-300 text-amber-600 hover:bg-amber-600 hover:text-white hover:border-amber-600 transition-all flex items-center justify-center space-x-1 disabled:opacity-50"
+                          title="Ubah Donasi"
+                        >
+                          {fetchingDetailId === item.id ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <Edit className="w-4 h-4" />
+                          )}
+                          <span className="text-xs font-semibold px-1">Ubah</span>
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+
+            {/* Modal Form */}
+            <DonationRequestFormModal
+              isOpen={modalOpen}
+              onClose={() => setModalOpen(false)}
+              donation={selectedDonation}
+              onSuccess={() => loadDonations()}
+            />
 
             {/* Pagination Controls */}
             <div className="p-4 bg-[#FBFCFE] border-t border-[#EEF2F7] flex items-center justify-between">

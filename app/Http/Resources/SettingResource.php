@@ -31,6 +31,8 @@ class SettingResource extends JsonResource
             'item_desc_sangat_besar' => $settings['item_desc_sangat_besar'] ?? null,
             'app_name' => $settings['app_name'] ?? 'Donasi Barang',
             'app_logo' => $settings['app_logo'] ?? null,
+            'item_categories' => $settings['item_categories'] ?? 'pakaian, elektronik, furnitur, buku, peralatan_rt, lainnya',
+            'pickup_time_slots' => $settings['pickup_time_slots'] ?? '[{"code":"pagi","label":"Pagi","time":"08:00 - 12:00"},{"code":"siang","label":"Siang","time":"12:00 - 15:00"},{"code":"sore","label":"Sore","time":"15:00 - 17:00"}]',
         ];
     }
 }

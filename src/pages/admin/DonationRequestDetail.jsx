@@ -536,17 +536,17 @@ const DonationRequestDetail = () => {
                   </select>
                 </div>
 
-                {/* Show reason textarea if transitioning to failed or cancelled */}
-                {['gagal', 'dibatalkan'].includes(targetStatus) && (
+                {/* Show reason textarea if transitioning to failed, cancelled or completed */}
+                {['gagal', 'dibatalkan', 'selesai'].includes(targetStatus) && (
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
-                      Alasan {targetStatus === 'gagal' ? 'Kegagalan' : 'Pembatalan'}
+                      {targetStatus === 'gagal' ? 'Alasan Kegagalan' : targetStatus === 'dibatalkan' ? 'Alasan Pembatalan' : 'Catatan Penyelesaian'}
                     </label>
                     <textarea
                       value={statusReason}
                       onChange={(e) => setStatusReason(e.target.value)}
-                      placeholder={`Jelaskan alasan status diubah ke ${targetStatus}...`}
-                      required
+                      placeholder={targetStatus === 'selesai' ? 'Tulis catatan penyelesaian (bila perlu)...' : `Jelaskan alasan status diubah ke ${targetStatus}...`}
+                      required={targetStatus !== 'selesai'}
                       rows="3"
                       className="w-full px-3 py-2 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] text-sm text-slate-700 focus:border-[#245C99] outline-none"
                     />
@@ -578,6 +578,68 @@ const DonationRequestDetail = () => {
                   <p className="font-semibold text-slate-800">{requestData.verifier?.name || 'Administrator'}</p>
                   <p className="text-[10px] text-slate-400 mt-0.5">{formatDate(requestData.verified_at)}</p>
                 </div>
+              </div>
+            </div>
+          )}
+
+          {/* Card: Timeline Riwayat Status */}
+          {requestData.status_histories && requestData.status_histories.length > 0 && (
+            <div className="bg-white border border-[#EEF2F7] rounded-2xl p-6 shadow-sm space-y-4">
+              <div className="flex items-center space-x-2 border-b border-[#EEF2F7] pb-3">
+                <Clock className="w-5 h-5 text-[#245C99]" />
+                <h2 className="text-sm font-bold text-[#1F2937]">Timeline Status Donasi</h2>
+              </div>
+
+              <div className="relative pl-6 border-l border-slate-200 space-y-6 ml-2.5">
+                {requestData.status_histories.map((hist, idx) => {
+                  const getTimelineIndicatorColor = (status) => {
+                    switch (status) {
+                      case 'menunggu_verifikasi': return 'bg-amber-500 ring-amber-100';
+                      case 'terverifikasi': return 'bg-blue-500 ring-blue-100';
+                      case 'terjadwal': return 'bg-slate-700 ring-slate-100';
+                      case 'dalam_pengiriman':
+                      case 'dalam_penjemputan': return 'bg-indigo-500 ring-indigo-100';
+                      case 'selesai': return 'bg-emerald-500 ring-emerald-100';
+                      case 'gagal': return 'bg-rose-500 ring-rose-100';
+                      case 'dibatalkan': return 'bg-slate-400 ring-slate-100';
+                      default: return 'bg-slate-400 ring-slate-100';
+                    }
+                  };
+
+                  const getActorRoleLabel = (role, name) => {
+                    if (role === 'admin') return `Admin (${name})`;
+                    if (role === 'driver') return `Driver (${name})`;
+                    return 'Sistem';
+                  };
+
+                  return (
+                    <div key={hist.id} className="relative group animate-in fade-in slide-in-from-left-2 duration-200">
+                      {/* Bullet indicator */}
+                      <div className={`absolute -left-[32px] top-1.5 w-3 h-3 rounded-full ring-4 ${getTimelineIndicatorColor(hist.to_status)}`} />
+
+                      <div>
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between text-xs gap-1">
+                          <span className="font-bold text-slate-800 uppercase tracking-tight">
+                            {hist.to_status.replace(/_/g, ' ')}
+                          </span>
+                          <span className="text-[10px] text-slate-400 font-medium">
+                            {formatDate(hist.created_at)}
+                          </span>
+                        </div>
+                        
+                        <div className="text-[9px] font-semibold text-[#245C99] mt-0.5">
+                          Diubah oleh: <span className="capitalize">{getActorRoleLabel(hist.changed_by_user_role, hist.changed_by_user_name)}</span>
+                        </div>
+
+                        {hist.notes && (
+                          <p className="text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-lg p-2 mt-1.5 whitespace-pre-wrap leading-relaxed italic">
+                            "{hist.notes}"
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}

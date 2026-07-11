@@ -76,6 +76,8 @@ class SettingController extends Controller
             'app_logo',
             'depot_address',
             'depot_phone',
+            'item_categories',
+            'pickup_time_slots',
         ];
 
         $settings = Setting::whereIn('setting_key', $keys)
@@ -93,6 +95,8 @@ class SettingController extends Controller
                 'app_logo' => $settings['app_logo'] ?? '',
                 'depot_address' => $settings['depot_address'] ?? 'Donasi Barang Center, Jl. Raya Pemuda No. 102, Jakarta Timur',
                 'depot_phone' => $settings['depot_phone'] ?? '0812-3456-7890',
+                'item_categories' => $settings['item_categories'] ?? 'pakaian, elektronik, furnitur, buku, peralatan_rt, lainnya',
+                'pickup_time_slots' => $settings['pickup_time_slots'] ?? '[{"code":"pagi","label":"Pagi","time":"08:00 - 12:00"},{"code":"siang","label":"Siang","time":"12:00 - 15:00"},{"code":"sore","label":"Sore","time":"15:00 - 17:00"}]',
             ]
         ], 200);
     }

@@ -67,7 +67,23 @@ const MapClickHandler = ({ onMapClick }) => {
 const PublicDonationForm = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { appName, appLogo, itemDescKecil, itemDescSedang, itemDescBesar, itemDescSangatBesar, depotAddress, depotPhone } = useApp();
+  const { appName, appLogo, itemDescKecil, itemDescSedang, itemDescBesar, itemDescSangatBesar, depotAddress, depotPhone, itemCategories, pickupTimeSlots } = useApp();
+
+  const categoriesList = useMemo(() => {
+    return (itemCategories || '').split(',').map(s => s.trim()).filter(Boolean);
+  }, [itemCategories]);
+
+  const slotsList = useMemo(() => {
+    try {
+      return typeof pickupTimeSlots === 'string' ? JSON.parse(pickupTimeSlots) : pickupTimeSlots;
+    } catch (e) {
+      return [
+        { code: 'pagi', label: 'Pagi', time: '08:00 - 12:00' },
+        { code: 'siang', label: 'Siang', time: '12:00 - 15:00' },
+        { code: 'sore', label: 'Sore', time: '15:00 - 17:00' }
+      ];
+    }
+  }, [pickupTimeSlots]);
 
   const sizeDescriptions = {
     kecil: itemDescKecil,
@@ -789,12 +805,11 @@ const PublicDonationForm = () => {
                         } text-xs outline-none focus:border-[#0D7377]`}
                       >
                         <option value="">Pilih Kategori</option>
-                        <option value="pakaian">Pakaian / Tekstil</option>
-                        <option value="elektronik">Elektronik</option>
-                        <option value="furnitur">Furnitur / Mebel</option>
-                        <option value="buku">Buku / Alat Tulis</option>
-                        <option value="peralatan_rt">Peralatan Rumah Tangga</option>
-                        <option value="lainnya">Lain-lain</option>
+                        {categoriesList.map((cat, idx) => (
+                          <option key={idx} value={cat}>
+                            {cat.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}
+                          </option>
+                        ))}
                       </select>
                       {validationErrors[`item_category_${index}`] && (
                         <p className="text-[9px] text-rose-500 mt-1">{validationErrors[`item_category_${index}`]}</p>
@@ -1045,15 +1060,11 @@ const PublicDonationForm = () => {
                       Rentang Waktu Pickup <span className="text-rose-500">*</span>
                     </label>
                     <div className="grid grid-cols-3 gap-2">
-                      {[
-                        { id: 'pagi', label: 'Pagi', desc: '08:00 - 11:30' },
-                        { id: 'siang', label: 'Siang', desc: '12:00 - 14:30' },
-                        { id: 'sore', label: 'Sore', desc: '15:00 - 17:30' }
-                      ].map(t => (
+                      {slotsList.map(t => (
                         <label 
-                          key={t.id}
+                          key={t.code}
                           className={`flex flex-col items-center justify-center p-2.5 rounded-xl border text-xs font-medium cursor-pointer transition-all ${
-                            formData.time_window === t.id
+                            formData.time_window === t.code
                               ? 'border-[#0D7377] bg-[#0D7377]/5 text-[#0D7377]'
                               : 'border-slate-200 hover:bg-slate-50 text-slate-600'
                           }`}
@@ -1061,13 +1072,13 @@ const PublicDonationForm = () => {
                           <input
                             type="radio"
                             name="time_window"
-                            value={t.id}
-                            checked={formData.time_window === t.id}
+                            value={t.code}
+                            checked={formData.time_window === t.code}
                             onChange={handleInputChange}
                             className="sr-only"
                           />
                           <span className="font-bold">{t.label}</span>
-                          <span className="text-[8px] text-slate-400 mt-0.5">{t.desc}</span>
+                          <span className="text-[8px] text-slate-400 mt-0.5">{t.time}</span>
                         </label>
                       ))}
                     </div>

@@ -109,6 +109,18 @@ class SettingSeeder extends Seeder
                 'setting_group' => 'general',
                 'description' => 'Logo path of the application',
             ],
+            [
+                'setting_key' => 'item_categories',
+                'setting_value' => 'pakaian, elektronik, furnitur, buku, peralatan_rt, lainnya',
+                'setting_group' => 'general',
+                'description' => 'List of available item categories (comma-separated)',
+            ],
+            [
+                'setting_key' => 'pickup_time_slots',
+                'setting_value' => '[{"code":"pagi","label":"Pagi","time":"08:00 - 12:00"},{"code":"siang","label":"Siang","time":"12:00 - 15:00"},{"code":"sore","label":"Sore","time":"15:00 - 17:00"}]',
+                'setting_group' => 'general',
+                'description' => 'List of pickup time window slots (JSON string array)',
+            ],
         ];
 
         foreach ($settings as $setting) {

@@ -59,6 +59,7 @@ class DonationRequestResource extends JsonResource
                     'uploaded_at' => $photo->uploaded_at ? $photo->uploaded_at->toISOString() : null,
                 ]);
             }),
+            'status_histories' => DonationStatusHistoryResource::collection($this->whenLoaded('histories')),
 
             'created_at' => $this->created_at ? $this->created_at->toISOString() : null,
         ];

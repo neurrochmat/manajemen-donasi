@@ -229,4 +229,159 @@ class AdminDonationTest extends TestCase
 
         $response->assertStatus(403);
     }
+
+    /**
+     * Test admin can create a donation request.
+     */
+    public function test_admin_can_create_donation_request()
+    {
+        $response = $this->actingAs($this->admin, 'sanctum')
+            ->postJson('/api/v1/admin/donation-requests', [
+                'donor_name' => 'Fulan Admin',
+                'donor_phone' => '081299998888',
+                'donor_email' => 'admin_donor@domain.com',
+                'address_text' => 'Semarang Tengah',
+                'source_information' => 'instagram',
+                'donation_method' => 'pickup',
+                'latitude' => -6.992,
+                'longitude' => 110.415,
+                'pickup_date_preferred' => now()->addDays(2)->format('Y-m-d'),
+                'time_window' => 'pagi',
+                'items' => [
+                    [
+                        'item_name' => 'Buku Sekolah',
+                        'item_category' => 'buku',
+                        'quantity' => 10,
+                        'size_category' => 'kecil',
+                    ]
+                ]
+            ]);
+
+        $response->assertStatus(201)
+            ->assertJson([
+                'success' => true,
+                'message' => 'Permintaan donasi berhasil ditambahkan oleh admin.',
+            ]);
+
+        $this->assertDatabaseHas('donation_requests', [
+            'donor_name' => 'Fulan Admin',
+            'donor_phone' => '081299998888',
+            'status' => 'menunggu_verifikasi',
+        ]);
+
+        $this->assertDatabaseHas('donation_items', [
+            'item_name' => 'Buku Sekolah',
+            'item_category' => 'buku',
+            'quantity' => 10,
+        ]);
+    }
+
+    /**
+     * Test admin can update a donation request.
+     */
+    public function test_admin_can_update_donation_request()
+    {
+        $response = $this->actingAs($this->admin, 'sanctum')
+            ->postJson("/api/v1/admin/donation-requests/{$this->pendingRequest->id}", [
+                'donor_name' => 'Donatur Pending Terupdate',
+                'donor_phone' => '0811223344',
+                'donor_email' => 'updated_donor@domain.com',
+                'address_text' => 'Semarang Utara',
+                'source_information' => 'tiktok',
+                'donation_method' => 'pickup',
+                'latitude' => -6.91,
+                'longitude' => 110.41,
+                'pickup_date_preferred' => '2026-07-12',
+                'time_window' => 'siang',
+                'items' => [
+                    [
+                        'item_name' => 'Baju Hangat Baru',
+                        'item_category' => 'pakaian',
+                        'quantity' => 3,
+                        'size_category' => 'sedang',
+                    ]
+                ]
+            ]);
+
+        $response->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'message' => 'Permintaan donasi berhasil diperbarui.',
+            ]);
+
+        $this->assertDatabaseHas('donation_requests', [
+            'id' => $this->pendingRequest->id,
+            'donor_name' => 'Donatur Pending Terupdate',
+            'address_text' => 'Semarang Utara',
+        ]);
+
+        // Verify old items deleted and new items synced
+        $this->assertDatabaseMissing('donation_items', [
+            'item_name' => 'Baju',
+        ]);
+
+        $this->assertDatabaseHas('donation_items', [
+            'donation_request_id' => $this->pendingRequest->id,
+            'item_name' => 'Baju Hangat Baru',
+            'quantity' => 3,
+        ]);
+    }
+
+    /**
+     * Test status transitions log histories.
+     */
+    public function test_admin_status_transitions_logs_histories()
+    {
+        // When verifyRequest was created in setUp, a history log is created.
+        $this->assertDatabaseHas('donation_status_histories', [
+            'donation_request_id' => $this->pendingRequest->id,
+            'from_status' => null,
+            'to_status' => 'menunggu_verifikasi',
+        ]);
+
+        // Perform status update to terverifikasi
+        $response = $this->actingAs($this->admin, 'sanctum')
+            ->postJson("/api/v1/admin/donation-requests/{$this->pendingRequest->id}/verify", [
+                'action' => 'verify',
+                'notes' => 'Telah diverifikasi oleh Admin.',
+            ]);
+
+        $response->assertStatus(200);
+
+        // Verify history log was created
+        $this->assertDatabaseHas('donation_status_histories', [
+            'donation_request_id' => $this->pendingRequest->id,
+            'from_status' => 'menunggu_verifikasi',
+            'to_status' => 'terverifikasi',
+            'changed_by_user_id' => $this->admin->id,
+            'notes' => 'Telah diverifikasi oleh Admin.',
+        ]);
+    }
+
+    /**
+     * Test admin can complete a donation request with notes.
+     */
+    public function test_admin_can_complete_donation_request_with_notes()
+    {
+        $response = $this->actingAs($this->admin, 'sanctum')
+            ->patchJson("/api/v1/admin/donation-requests/{$this->verifiedRequest->id}/status", [
+                'status' => 'selesai',
+                'reason' => 'Barang diantar langsung ke depot dalam kondisi sangat bagus.',
+            ]);
+
+        $response->assertStatus(200);
+
+        $this->assertDatabaseHas('donation_requests', [
+            'id' => $this->verifiedRequest->id,
+            'status' => 'selesai',
+        ]);
+
+        $this->assertDatabaseHas('donation_status_histories', [
+            'donation_request_id' => $this->verifiedRequest->id,
+            'from_status' => 'terverifikasi',
+            'to_status' => 'selesai',
+            'changed_by_user_id' => $this->admin->id,
+            'notes' => 'Barang diantar langsung ke depot dalam kondisi sangat bagus.',
+        ]);
+    }
 }

@@ -36,6 +36,8 @@ class UpdateSettingsRequest extends FormRequest
             'item_desc_sangat_besar' => 'sometimes|required|string|max:500',
             'app_name' => 'sometimes|required|string|max:100',
             'app_logo' => 'sometimes|nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'item_categories' => 'sometimes|required|string|max:1000',
+            'pickup_time_slots' => 'sometimes|required|string|max:2000',
         ];
     }
 }

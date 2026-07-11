@@ -13,6 +13,8 @@ export const AppProvider = ({ children }) => {
     itemDescSangatBesar: 'Meja belajar, kursi, lemari kecil, kasur lipat',
     depotAddress: 'Donasi Barang Center, Jl. Raya Pemuda No. 102, Jakarta Timur',
     depotPhone: '0812-3456-7890',
+    itemCategories: 'pakaian, elektronik, furnitur, buku, peralatan_rt, lainnya',
+    pickupTimeSlots: '[{"code":"pagi","label":"Pagi","time":"08:00 - 12:00"},{"code":"siang","label":"Siang","time":"12:00 - 15:00"},{"code":"sore","label":"Sore","time":"15:00 - 17:00"}]',
   });
   const [loading, setLoading] = useState(true);
 
@@ -29,6 +31,8 @@ export const AppProvider = ({ children }) => {
           itemDescSangatBesar: response.data.item_desc_sangat_besar || 'Meja belajar, kursi, lemari kecil, kasur lipat',
           depotAddress: response.data.depot_address || 'Donasi Barang Center, Jl. Raya Pemuda No. 102, Jakarta Timur',
           depotPhone: response.data.depot_phone || '0812-3456-7890',
+          itemCategories: response.data.item_categories || 'pakaian, elektronik, furnitur, buku, peralatan_rt, lainnya',
+          pickupTimeSlots: response.data.pickup_time_slots || '[{"code":"pagi","label":"Pagi","time":"08:00 - 12:00"},{"code":"siang","label":"Siang","time":"12:00 - 15:00"},{"code":"sore","label":"Sore","time":"15:00 - 17:00"}]',
         });
 
         if (response.data.app_name) {

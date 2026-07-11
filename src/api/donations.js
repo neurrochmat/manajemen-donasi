@@ -37,3 +37,30 @@ export const updateDonationStatus = async (id, data) => {
   const response = await client.patch(`/admin/donation-requests/${id}/status`, data);
   return response.data;
 };
+
+/**
+ * Create a new donation request by admin.
+ * @param {FormData} formData
+ */
+export const createAdminDonation = async (formData) => {
+  const response = await client.post('/admin/donation-requests', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  });
+  return response.data;
+};
+
+/**
+ * Update an existing donation request by admin.
+ * @param {number|string} id
+ * @param {FormData} formData
+ */
+export const updateAdminDonation = async (id, formData) => {
+  const response = await client.post(`/admin/donation-requests/${id}`, formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  });
+  return response.data;
+};

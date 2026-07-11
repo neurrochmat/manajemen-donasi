@@ -24,6 +24,8 @@ class DonationRequest extends Model
         'dropoff_date' => 'date',
     ];
 
+    public ?string $statusChangeNote = null;
+
     /**
      * Boot the model.
      */
@@ -47,6 +49,44 @@ class DonationRequest extends Model
                 }
                 
                 $model->request_code = $prefix . str_pad($seq, 4, '0', STR_PAD_LEFT);
+            }
+        });
+
+        static::created(function ($model) {
+            $model->histories()->create([
+                'from_status' => null,
+                'to_status' => $model->status,
+                'changed_by_user_id' => auth()->id(),
+                'notes' => $model->statusChangeNote ?? 'Permintaan donasi dibuat.',
+            ]);
+        });
+
+        static::updating(function ($model) {
+            if ($model->isDirty('status')) {
+                $from = $model->getOriginal('status');
+                $to = $model->status;
+                
+                $notes = $model->statusChangeNote;
+                if (empty($notes)) {
+                    if ($to === 'dibatalkan') {
+                        $notes = $model->cancelled_reason ?? 'Dibatalkan.';
+                    } elseif ($to === 'gagal') {
+                        $notes = $model->failed_reason ?? 'Gagal.';
+                    } elseif ($to === 'terverifikasi') {
+                        $notes = 'Diverifikasi oleh admin.';
+                    } elseif ($to === 'selesai') {
+                        $notes = 'Selesai.';
+                    } else {
+                        $notes = "Status berubah ke '{$to}'.";
+                    }
+                }
+                
+                $model->histories()->create([
+                    'from_status' => $from,
+                    'to_status' => $to,
+                    'changed_by_user_id' => auth()->id(),
+                    'notes' => $notes,
+                ]);
             }
         });
     }
@@ -73,5 +113,13 @@ class DonationRequest extends Model
     public function verifier(): BelongsTo
     {
         return $this->belongsTo(User::class, 'verified_by_user_id');
+    }
+
+    /**
+     * Get the status histories for the donation request.
+     */
+    public function histories(): HasMany
+    {
+        return $this->hasMany(DonationStatusHistory::class);
     }
 }

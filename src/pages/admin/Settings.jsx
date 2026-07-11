@@ -8,7 +8,12 @@ import {
   Loader2,
   Search,
   Info,
-  Gift
+  Gift,
+  Tag,
+  Plus,
+  X,
+  Clock,
+  Trash2
 } from 'lucide-react';
 import { fetchSettings, updateSettings } from '../../api/settings';
 import DepotMapPicker, { forwardGeocode } from '../../components/DepotMapPicker';
@@ -26,6 +31,9 @@ const Settings = () => {
   const { refreshSettings } = useApp();
   const [logoFile, setLogoFile] = useState(null);
   const [logoPreview, setLogoPreview] = useState('');
+  const [categoriesList, setCategoriesList] = useState([]);
+  const [newCategoryInput, setNewCategoryInput] = useState('');
+  const [timeSlots, setTimeSlots] = useState([]);
 
   const [form, setForm] = useState({
     depot_latitude: '',
@@ -43,6 +51,8 @@ const Settings = () => {
     item_desc_sangat_besar: '',
     app_name: '',
     app_logo: '',
+    item_categories: '',
+    pickup_time_slots: '',
   });
 
   useEffect(() => {
@@ -66,6 +76,8 @@ const Settings = () => {
             item_desc_sangat_besar: response.data.item_desc_sangat_besar || '',
             app_name: response.data.app_name || 'Donasi Barang',
             app_logo: response.data.app_logo || '',
+            item_categories: response.data.item_categories || '',
+            pickup_time_slots: response.data.pickup_time_slots || '',
           });
           setLogoPreview(response.data.app_logo || '');
         }
@@ -77,6 +89,80 @@ const Settings = () => {
     };
     loadSettings();
   }, []);
+
+  useEffect(() => {
+    if (form.item_categories) {
+      setCategoriesList(form.item_categories.split(',').map(s => s.trim()).filter(Boolean));
+    } else {
+      setCategoriesList([]);
+    }
+  }, [form.item_categories]);
+
+  useEffect(() => {
+    if (form.pickup_time_slots) {
+      try {
+        setTimeSlots(JSON.parse(form.pickup_time_slots));
+      } catch (e) {
+        setTimeSlots([]);
+      }
+    } else {
+      setTimeSlots([]);
+    }
+  }, [form.pickup_time_slots]);
+
+  const handleAddTimeSlot = () => {
+    const newSlot = { code: '', label: '', time: '' };
+    const newList = [...timeSlots, newSlot];
+    setTimeSlots(newList);
+    setForm(prev => ({
+      ...prev,
+      pickup_time_slots: JSON.stringify(newList)
+    }));
+  };
+
+  const handleUpdateTimeSlot = (index, field, value) => {
+    const newList = [...timeSlots];
+    newList[index][field] = value;
+    if (field === 'label') {
+      newList[index]['code'] = value.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    }
+    setTimeSlots(newList);
+    setForm(prev => ({
+      ...prev,
+      pickup_time_slots: JSON.stringify(newList)
+    }));
+  };
+
+  const handleRemoveTimeSlot = (index) => {
+    const newList = timeSlots.filter((_, idx) => idx !== index);
+    setTimeSlots(newList);
+    setForm(prev => ({
+      ...prev,
+      pickup_time_slots: JSON.stringify(newList)
+    }));
+  };
+
+  const handleAddCategory = () => {
+    const clean = newCategoryInput.trim();
+    if (clean && !categoriesList.includes(clean)) {
+      const newList = [...categoriesList, clean];
+      setCategoriesList(newList);
+      setForm(prev => ({
+        ...prev,
+        item_categories: newList.join(', ')
+      }));
+      setNewCategoryInput('');
+    }
+  };
+
+  const handleRemoveCategory = (cat) => {
+    const newList = categoriesList.filter(c => c !== cat);
+    setCategoriesList(newList);
+    setForm(prev => ({
+      ...prev,
+      item_categories: newList.join(', ')
+    }));
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -258,6 +344,140 @@ const Settings = () => {
                 <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.app_logo[0]}</p>
               )}
             </div>
+          </div>
+        </div>
+
+        {/* Card: Kategori Barang */}
+        <div className="bg-white border border-[#EEF2F7] rounded-2xl p-6 space-y-4 shadow-sm">
+          <div className="flex items-center space-x-2 border-b border-[#EEF2F7] pb-3">
+            <Tag className="w-5 h-5 text-[#0B2346]" />
+            <h2 className="text-md font-bold text-[#1F2937]">Kategori Barang Donasi</h2>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                Daftar Kategori Aktif
+              </label>
+              <div className="flex flex-wrap gap-2 p-4 rounded-xl bg-[#FBFCFE] border border-slate-200 min-h-[60px] items-center">
+                {categoriesList.length === 0 ? (
+                  <p className="text-xs text-slate-400">Belum ada kategori barang yang ditambahkan. Gunakan kolom di bawah untuk menambahkan.</p>
+                ) : (
+                  categoriesList.map((cat, idx) => (
+                    <span 
+                      key={idx} 
+                      className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-[#245C99]/10 text-[#245C99] border border-[#245C99]/20"
+                    >
+                      {cat}
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveCategory(cat)}
+                        className="ml-2 text-slate-400 hover:text-rose-500 hover:bg-slate-200/50 rounded-full p-0.5 outline-none transition-colors"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </span>
+                  ))
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                Tambah Kategori Baru
+              </label>
+              <div className="flex space-x-2">
+                <input
+                  type="text"
+                  value={newCategoryInput}
+                  onChange={(e) => setNewCategoryInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddCategory();
+                    }
+                  }}
+                  placeholder="Masukkan nama kategori baru (contoh: perlengkapan_sekolah)..."
+                  className="flex-1 px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddCategory}
+                  className="inline-flex items-center space-x-2 px-4 py-3 rounded-xl bg-[#245C99] hover:bg-[#1B4A7E] text-white text-sm font-semibold transition-all duration-200 active:scale-[0.97]"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Tambah</span>
+                </button>
+              </div>
+              <p className="text-[10px] text-slate-400 mt-1">Tekan Enter atau klik Tambah untuk memasukkan ke dalam daftar.</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Card: Sesi & Rentang Waktu Penjemputan */}
+        <div className="bg-white border border-[#EEF2F7] rounded-2xl p-6 space-y-4 shadow-sm">
+          <div className="flex justify-between items-center border-b border-[#EEF2F7] pb-3">
+            <div className="flex items-center space-x-2">
+              <Clock className="w-5 h-5 text-[#0B2346]" />
+              <h2 className="text-md font-bold text-[#1F2937]">Sesi & Waktu Penjemputan</h2>
+            </div>
+            <button
+              type="button"
+              onClick={handleAddTimeSlot}
+              className="text-xs font-bold text-[#245C99] hover:text-[#1B4A7E] flex items-center space-x-1 outline-none"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Tambah Sesi</span>
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {timeSlots.length === 0 ? (
+              <p className="text-xs text-slate-400 italic">Belum ada sesi waktu penjemputan. Tambahkan minimal satu sesi.</p>
+            ) : (
+              <div className="space-y-3">
+                {timeSlots.map((slot, idx) => (
+                  <div key={idx} className="flex flex-col md:flex-row gap-3 items-center p-4 rounded-xl border border-slate-100 bg-[#FBFCFE] relative animate-in slide-in-from-bottom-2 duration-150">
+                    <div className="w-full md:w-1/3">
+                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-1">Nama Sesi (Label)</label>
+                      <input
+                        type="text"
+                        value={slot.label}
+                        onChange={(e) => handleUpdateTimeSlot(idx, 'label', e.target.value)}
+                        placeholder="Contoh: Pagi..."
+                        required
+                        className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs outline-none focus:border-[#245C99] bg-white text-slate-800"
+                      />
+                    </div>
+
+                    <div className="w-full md:w-1/2">
+                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-1">Rentang Jam (Waktu)</label>
+                      <input
+                        type="text"
+                        value={slot.time}
+                        onChange={(e) => handleUpdateTimeSlot(idx, 'time', e.target.value)}
+                        placeholder="Contoh: 08:00 - 12:00..."
+                        required
+                        className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs outline-none focus:border-[#245C99] bg-white text-slate-800"
+                      />
+                    </div>
+
+                    <div className="w-full md:w-1/6 flex items-end justify-center md:h-12 md:pb-2">
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveTimeSlot(idx)}
+                        className="text-slate-400 hover:text-rose-500 p-2 rounded-lg hover:bg-slate-100 transition-colors flex items-center justify-center space-x-1 w-full md:w-auto"
+                        title="Hapus Sesi"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                        <span className="text-xs md:hidden font-semibold">Hapus Sesi</span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            <p className="text-[10px] text-slate-400">💡 Kode sesi internal akan otomatis terbentuk secara unik berdasarkan Label yang dimasukkan.</p>
           </div>
         </div>
           

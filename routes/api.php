@@ -41,7 +41,9 @@ Route::prefix('v1')->group(function () {
 
             // Donation requests management
             Route::get('/admin/donation-requests', [AdminDonationController::class, 'index']);
+            Route::post('/admin/donation-requests', [AdminDonationController::class, 'store']);
             Route::get('/admin/donation-requests/{id}', [AdminDonationController::class, 'show']);
+            Route::post('/admin/donation-requests/{id}', [AdminDonationController::class, 'update']);
             Route::post('/admin/donation-requests/{id}/verify', [AdminDonationController::class, 'verify']);
             Route::patch('/admin/donation-requests/{id}/status', [AdminDonationController::class, 'updateStatus']);
 

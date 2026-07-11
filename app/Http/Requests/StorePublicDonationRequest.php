@@ -49,7 +49,17 @@ class StorePublicDonationRequest extends FormRequest
             $rules['latitude'] = 'required|numeric|between:-90,90';
             $rules['longitude'] = 'required|numeric|between:-180,180';
             $rules['pickup_date_preferred'] = 'required|date|after_or_equal:today';
-            $rules['time_window'] = 'required|string|in:pagi,siang,sore';
+            
+            $slotsJson = \App\Models\Setting::getValue('pickup_time_slots');
+            $allowedCodes = ['pagi', 'siang', 'sore'];
+            if ($slotsJson) {
+                $slots = json_decode($slotsJson, true);
+                if (is_array($slots)) {
+                    $allowedCodes = array_column($slots, 'code');
+                }
+            }
+            $rules['time_window'] = 'required|string|in:' . implode(',', $allowedCodes);
+            
             $rules['pickup_backup_date'] = 'nullable|date|after_or_equal:pickup_date_preferred';
             $rules['floor_position'] = 'nullable|string|max:100';
         } elseif ($method === 'ekspedisi') {
