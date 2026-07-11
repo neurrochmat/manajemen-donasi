@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { fetchPickupRouteDetail, assignPickupRoute } from '../../api/routes';
 import { fetchVehicles } from '../../api/vehicles';
 import { fetchDrivers } from '../../api/drivers';
+import RouteMapPreview from '../../components/RouteMapPreview';
 import { 
   ArrowLeft, 
   MapPin, 
@@ -13,7 +14,8 @@ import {
   AlertTriangle,
   Package,
   Clock,
-  Compass
+  Compass,
+  Map as MapIcon
 } from 'lucide-react';
 
 const PickupRouteDetail = () => {
@@ -284,13 +286,13 @@ const PickupRouteDetail = () => {
             </div>
           </div>
 
-          {/* Card: Depot Info */}
+          {/* Card: Kantor Info */}
           <div className="bg-white border border-[#EEF2F7] rounded-2xl p-6 shadow-sm space-y-4">
             <h2 className="text-sm font-bold text-[#1F2937] border-b border-[#EEF2F7] pb-3 flex items-center gap-1.5">
-              <Compass className="w-5 h-5 text-[#0B2346]" /> Titik Awal Depot
+              <Compass className="w-5 h-5 text-[#0B2346]" /> Titik Awal Kantor
             </h2>
             <div className="space-y-2 text-xs">
-              <p className="text-slate-500">Rute dihitung mulai dari lokasi Depot snapshot:</p>
+              <p className="text-slate-500">Rute dihitung mulai dari lokasi Kantor:</p>
               <div className="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-[#0B2346]">
                 Lat: {route.depot_latitude}<br/>
                 Long: {route.depot_longitude}
@@ -311,11 +313,11 @@ const PickupRouteDetail = () => {
 
             <div className="relative pl-6 border-l border-slate-200 space-y-6 pt-2">
               
-              {/* Depot Starter Stop representation */}
+              {/* Kantor Starter Stop representation */}
               <div className="relative">
                 <div className="absolute -left-[31px] top-0 w-4 h-4 rounded-full bg-[#0B2346] border-2 border-white shadow-sm flex items-center justify-center" />
                 <div className="space-y-1">
-                  <div className="text-xs font-bold text-[#0B2346] uppercase tracking-wider">Start - Lokasi Depot</div>
+                  <div className="text-xs font-bold text-[#0B2346] uppercase tracking-wider">Start - Lokasi Kantor</div>
                   <div className="text-xs text-slate-400">Koordinat awal keberangkatan armada kendaraan.</div>
                 </div>
               </div>
@@ -358,13 +360,25 @@ const PickupRouteDetail = () => {
               <div className="relative pt-2">
                 <div className="absolute -left-[31px] top-2 w-4 h-4 rounded-full bg-emerald-600 border-2 border-white shadow-sm flex items-center justify-center" />
                 <div className="space-y-1">
-                  <div className="text-xs font-bold text-emerald-800 uppercase tracking-wider">End - Pengantaran Ke Gudang (Depot)</div>
+                  <div className="text-xs font-bold text-emerald-800 uppercase tracking-wider">End - Kembali Ke Kantor</div>
                   <div className="text-xs text-slate-400">Armada kembali untuk membongkar muatan barang donasi yang dikumpulkan.</div>
                 </div>
               </div>
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Full-width Map Preview */}
+      <div className="bg-white border border-[#EEF2F7] rounded-2xl p-6 shadow-sm space-y-4">
+        <h2 className="text-sm font-bold text-[#1F2937] border-b border-[#EEF2F7] pb-3 flex items-center gap-1.5">
+          <MapIcon className="w-5 h-5 text-[#0B2346]" /> Preview Rute di Peta
+        </h2>
+        <RouteMapPreview
+          depotLatitude={route.depot_latitude}
+          depotLongitude={route.depot_longitude}
+          stops={route.stops}
+        />
       </div>
     </div>
   );

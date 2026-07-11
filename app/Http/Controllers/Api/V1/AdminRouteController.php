@@ -66,6 +66,8 @@ class AdminRouteController extends Controller
                 'failure_reason' => $stop->failure_reason,
                 'donor_name' => $stop->request ? $stop->request->donor_name : '-',
                 'address_text' => $stop->request ? $stop->request->address_text : '-',
+                'latitude' => $stop->request ? (float) $stop->request->latitude : null,
+                'longitude' => $stop->request ? (float) $stop->request->longitude : null,
                 'time_window' => $stop->request ? $stop->request->time_window : null,
                 'request_code' => $stop->request ? $stop->request->request_code : '-',
             ];
@@ -80,6 +82,8 @@ class AdminRouteController extends Controller
                 'route_date' => $route->route_date->format('Y-m-d'),
                 'vehicle_id' => $route->vehicle_id,
                 'driver_user_id' => $route->driver_user_id,
+                'depot_latitude' => $route->depot_latitude,
+                'depot_longitude' => $route->depot_longitude,
                 'total_stops' => $route->total_stops,
                 'total_capacity_points' => $route->total_capacity_points,
                 'used_capacity_points' => $route->used_capacity_points,

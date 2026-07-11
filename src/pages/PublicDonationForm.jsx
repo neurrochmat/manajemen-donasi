@@ -960,7 +960,7 @@ const PublicDonationForm = () => {
             <div className="grid grid-cols-2 gap-3">
               {[
                 { id: 'pickup', title: 'Layanan Pickup', desc: 'Armada kami menjemput' },
-                { id: 'drop_off', title: 'Diantar Langsung', desc: 'Bawa sendiri ke depot' },
+                { id: 'drop_off', title: 'Diantar Langsung', desc: 'Bawa sendiri ke kantor' },
                 { id: 'ojek_online', title: 'Ojek Online', desc: 'Kirim via GoSend/Grab' },
                 { id: 'ekspedisi', title: 'Ekspedisi Cargo', desc: 'JNE/J&T/POS Cargo' }
               ].map((m) => (
@@ -1156,7 +1156,7 @@ const PublicDonationForm = () => {
             {formData.donation_method === 'drop_off' && (
               <div className="space-y-4 pt-2 border-t border-slate-100">
                 <div className="bg-[#FAF8F5] border border-slate-200 rounded-2xl p-4 space-y-1">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Alamat Depot Utama</span>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Alamat Kantor Utama</span>
                   <span className="text-xs font-semibold block leading-relaxed">
                     {depotAddress}
                   </span>
@@ -1204,7 +1204,7 @@ const PublicDonationForm = () => {
                   <span className="text-xs font-semibold block leading-relaxed">
                     {depotAddress}
                   </span>
-                  <span className="text-[10px] text-slate-500 block font-medium">Nomor Penerima Depot: {depotPhone}</span>
+                  <span className="text-[10px] text-slate-500 block font-medium">Nomor Penerima: {depotPhone}</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
