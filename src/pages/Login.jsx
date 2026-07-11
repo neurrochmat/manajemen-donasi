@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { loginUser } from '../api/auth';
 import { Gift, AlertCircle, Loader2 } from 'lucide-react';
+import { useApp } from '../context/AppContext';
 
 const Login = () => {
+  const { appName, appLogo } = useApp();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -69,10 +71,14 @@ const Login = () => {
 
       <div className="text-center mb-8">
         <div className="w-12 h-12 rounded-xl bg-[#0D7377]/10 text-[#0D7377] flex items-center justify-center mx-auto mb-4">
-          <Gift className="w-6 h-6" />
+          {appLogo ? (
+            <img src={appLogo} alt={appName} className="w-8 h-8 object-contain rounded-md" />
+          ) : (
+            <Gift className="w-6 h-6" />
+          )}
         </div>
         <h1 className="text-xl font-bold text-slate-800 tracking-tight">Selamat Datang</h1>
-        <p className="text-xs text-slate-500 mt-1">Masuk ke panel manajemen internal Donasi Barang</p>
+        <p className="text-xs text-slate-500 mt-1">Masuk ke panel manajemen internal {appName}</p>
       </div>
 
       {error && (
@@ -137,7 +143,7 @@ const Login = () => {
 
       <div className="mt-8 pt-6 border-t border-slate-100 text-center">
         <p className="text-[10px] text-slate-400">
-          Sistem Manajemen Donasi Barang &copy; {new Date().getFullYear()}
+          Sistem Manajemen {appName} &copy; {new Date().getFullYear()}
         </p>
       </div>
     </div>

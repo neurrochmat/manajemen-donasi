@@ -25,6 +25,7 @@ import DriverTaskDetail from './pages/driver/TaskDetail';
 
 import LandingPage from './pages/LandingPage';
 import PublicDonationForm from './pages/PublicDonationForm';
+import { AppProvider } from './context/AppContext';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -38,8 +39,9 @@ const queryClient = new QueryClient({
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <Router>
-        <Routes>
+      <AppProvider>
+        <Router>
+          <Routes>
           {/* Public / Guest Routes */}
           <Route element={<PublicLayout />}>
             <Route path="/" element={<LandingPage />} />
@@ -78,7 +80,8 @@ function App() {
           {/* Root Fallback Redirect */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </Router>
+        </Router>
+      </AppProvider>
     </QueryClientProvider>
   );
 }

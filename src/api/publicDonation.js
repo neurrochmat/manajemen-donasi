@@ -12,3 +12,11 @@ export const submitPublicDonation = async (formData) => {
   });
   return response.data;
 };
+
+/**
+ * Fetch public settings (such as custom item size descriptions).
+ */
+export const fetchPublicSettings = async () => {
+  const response = await client.get('/public/settings');
+  return response.data;
+};

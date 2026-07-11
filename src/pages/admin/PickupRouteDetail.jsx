@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { fetchPickupRouteDetail } from '../../api/routes';
+import { fetchPickupRouteDetail, assignPickupRoute } from '../../api/routes';
+import { fetchVehicles } from '../../api/vehicles';
+import { fetchDrivers } from '../../api/drivers';
 import { 
   ArrowLeft, 
   MapPin, 
@@ -21,13 +23,40 @@ const PickupRouteDetail = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  // Form & assign states
+  const [vehicles, setVehicles] = useState([]);
+  const [drivers, setDrivers] = useState([]);
+  const [selectedVehicleId, setSelectedVehicleId] = useState('');
+  const [selectedDriverUserId, setSelectedDriverUserId] = useState('');
+  const [actionLoading, setActionLoading] = useState(false);
+  const [actionError, setActionError] = useState('');
+  const [actionSuccess, setActionSuccess] = useState('');
+
   const loadRouteDetail = async () => {
     setLoading(true);
     setError('');
     try {
       const response = await fetchPickupRouteDetail(id);
       if (response.success && response.data) {
-        setRoute(response.data);
+        const routeData = response.data;
+        setRoute(routeData);
+        
+        // Prefill values
+        setSelectedVehicleId(routeData.vehicle_id || '');
+        setSelectedDriverUserId(routeData.driver_user_id || '');
+
+        if (routeData.status === 'draft') {
+          try {
+            const [vRes, dRes] = await Promise.all([
+              fetchVehicles(),
+              fetchDrivers()
+            ]);
+            setVehicles((vRes.data || []).filter(v => v.status === 'aktif'));
+            setDrivers((dRes.data || []).filter(d => d.is_active));
+          } catch (optErr) {
+            console.error('Failed to load active vehicles/drivers:', optErr);
+          }
+        }
       }
     } catch (err) {
       setError('Gagal memuat detail rute penjemputan.');
@@ -39,6 +68,38 @@ const PickupRouteDetail = () => {
   useEffect(() => {
     loadRouteDetail();
   }, [id]);
+
+  const handleAssign = async (e) => {
+    e.preventDefault();
+    if (actionLoading) return;
+
+    setActionLoading(true);
+    setActionError('');
+    setActionSuccess('');
+
+    try {
+      const response = await assignPickupRoute(id, {
+        vehicle_id: selectedVehicleId ? parseInt(selectedVehicleId, 10) : null,
+        driver_user_id: selectedDriverUserId ? parseInt(selectedDriverUserId, 10) : null
+      });
+
+      if (response.success) {
+        setActionSuccess('Rute berhasil ditugaskan & dijadwalkan!');
+        // Reload detail to update status and UI
+        await loadRouteDetail();
+        // Clear message after timeout
+        setTimeout(() => setActionSuccess(''), 4000);
+      }
+    } catch (err) {
+      if (err.response && err.response.data && err.response.data.message) {
+        setActionError(err.response.data.message);
+      } else {
+        setActionError('Gagal menugaskan & mempublikasikan rute.');
+      }
+    } finally {
+      setActionLoading(false);
+    }
+  };
 
   const getStatusBadgeClass = (status) => {
     switch (status) {
@@ -126,19 +187,74 @@ const PickupRouteDetail = () => {
               <Truck className="w-5 h-5 text-[#0B2346]" /> Penugasan Armada
             </h2>
             
-            <div className="space-y-3">
-              <div>
-                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Kendaraan</p>
-                <p className="text-sm font-semibold text-slate-800 mt-0.5">{route.vehicle?.vehicle_name || 'Tidak ada'}</p>
-                <p className="text-xs text-slate-500 font-mono mt-0.5">{route.vehicle?.plate_number}</p>
-              </div>
+            {route.status === 'draft' ? (
+              <form onSubmit={handleAssign} className="space-y-4">
+                <div>
+                  <label className="block text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1.5">Kendaraan (Aktif)</label>
+                  <select
+                    value={selectedVehicleId}
+                    onChange={(e) => setSelectedVehicleId(e.target.value)}
+                    required
+                    className="w-full px-3 py-2 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] text-xs text-slate-700 focus:border-[#245C99] outline-none"
+                  >
+                    <option value="">Pilih Kendaraan...</option>
+                    {vehicles.map(v => (
+                      <option key={v.id} value={v.id}>
+                        {v.vehicle_name} ({v.plate_number}) - Kapasitas {v.capacity_points} pt
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-              <div className="pt-2 border-t border-slate-100">
-                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Driver Penanggung Jawab</p>
-                <p className="text-sm font-semibold text-slate-800 mt-0.5">{route.driver?.name || 'Belum ditugaskan'}</p>
-                <p className="text-xs text-slate-500 mt-0.5">{route.driver?.phone || '-'}</p>
+                <div>
+                  <label className="block text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1.5">Driver (Aktif)</label>
+                  <select
+                    value={selectedDriverUserId}
+                    onChange={(e) => setSelectedDriverUserId(e.target.value)}
+                    required
+                    className="w-full px-3 py-2 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] text-xs text-slate-700 focus:border-[#245C99] outline-none"
+                  >
+                    <option value="">Pilih Driver...</option>
+                    {drivers.map(d => (
+                      <option key={d.id} value={d.id}>
+                        {d.name} ({d.email})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="pt-2 border-t border-slate-100 space-y-2">
+                  {actionError && (
+                    <p className="text-[11px] text-rose-600 bg-rose-50 p-2.5 rounded-lg border border-rose-100">{actionError}</p>
+                  )}
+                  {actionSuccess && (
+                    <p className="text-[11px] text-emerald-600 bg-emerald-50 p-2.5 rounded-lg border border-emerald-100">{actionSuccess}</p>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={actionLoading || !selectedVehicleId || !selectedDriverUserId}
+                    className="w-full py-2.5 rounded-xl bg-[#0B2346] hover:bg-[#123564] text-white font-semibold text-xs transition-all flex items-center justify-center space-x-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {actionLoading && <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" />}
+                    <span>Tugaskan & Publikasikan Rute</span>
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="space-y-3">
+                <div>
+                  <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Kendaraan</p>
+                  <p className="text-sm font-semibold text-slate-800 mt-0.5">{route.vehicle?.vehicle_name || 'Tidak ada'}</p>
+                  <p className="text-xs text-slate-500 font-mono mt-0.5">{route.vehicle?.plate_number}</p>
+                </div>
+
+                <div className="pt-2 border-t border-slate-100">
+                  <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Driver Penanggung Jawab</p>
+                  <p className="text-sm font-semibold text-slate-800 mt-0.5">{route.driver?.name || 'Belum ditugaskan'}</p>
+                  <p className="text-xs text-slate-500 mt-0.5">{route.driver?.phone || '-'}</p>
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {/* Card: Capacity Utilization */}

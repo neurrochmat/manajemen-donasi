@@ -21,6 +21,7 @@ import {
   FileText
 } from 'lucide-react';
 import { submitPublicDonation } from '../api/publicDonation';
+import { useApp } from '../context/AppContext';
 
 // Fix default marker icon issue with bundlers (Vite/Webpack)
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
@@ -48,9 +49,7 @@ const customPinIcon = new L.Icon({
 const RecenterMap = ({ center }) => {
   const map = useMap();
   useEffect(() => {
-    if (center && center[0] && center[1]) {
-      map.setView(center, map.getZoom(), { animate: true });
-    }
+    map.setView(center);
   }, [center, map]);
   return null;
 };
@@ -67,6 +66,16 @@ const MapClickHandler = ({ onMapClick }) => {
 
 const PublicDonationForm = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { appName, appLogo, itemDescKecil, itemDescSedang, itemDescBesar, itemDescSangatBesar } = useApp();
+
+  const sizeDescriptions = {
+    kecil: itemDescKecil,
+    sedang: itemDescSedang,
+    besar: itemDescBesar,
+    sangat_besar: itemDescSangatBesar,
+  };
+
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -115,6 +124,19 @@ const PublicDonationForm = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchingCoordinates, setSearchingCoordinates] = useState(false);
   const isSubmitting = useRef(false);
+
+  const getItemPlaceholder = (category) => {
+    switch (category) {
+      case 'pakaian':
+        return 'Contoh: 1 Kardus Pakaian Layak Pakai';
+      case 'buku':
+        return 'Contoh: 1 Dus Buku Pelajaran / Novel';
+      case 'lainnya':
+        return 'Contoh: 1 Kantong Plastik Mainan Anak';
+      default:
+        return 'Contoh: Meja Belajar, Magic Com';
+    }
+  };
 
   // Cleanup object URLs on unmount
   useEffect(() => {
@@ -739,11 +761,16 @@ const PublicDonationForm = () => {
                         type="text"
                         value={item.item_name}
                         onChange={(e) => handleItemChange(index, 'item_name', e.target.value)}
-                        placeholder="Contoh: Kaos oblong, Magic Com"
+                        placeholder={getItemPlaceholder(item.item_category)}
                         className={`w-full px-3 py-2 rounded-lg border ${
                           validationErrors[`item_name_${index}`] ? 'border-rose-400' : 'border-slate-200'
                         } text-xs outline-none focus:border-[#0D7377] focus:ring-1 focus:ring-[#0D7377]`}
                       />
+                      {['pakaian', 'buku'].includes(item.item_category) && (
+                        <p className="text-[9px] text-[#0D7377] mt-0.5 font-medium leading-tight">
+                          💡 Saran: Tulis wadahnya (misal: 1 Kardus Pakaian) dan tentukan ukurannya.
+                        </p>
+                      )}
                       {validationErrors[`item_name_${index}`] && (
                         <p className="text-[9px] text-rose-500 mt-1">{validationErrors[`item_name_${index}`]}</p>
                       )}
@@ -797,10 +824,10 @@ const PublicDonationForm = () => {
                       </label>
                       <div className="grid grid-cols-4 gap-1.5">
                         {[
-                          { id: 'kecil', label: 'Kecil', desc: 'Buku, baju' },
-                          { id: 'sedang', label: 'Sedang', desc: 'Rice cooker' },
-                          { id: 'besar', label: 'Besar', desc: 'Kipas berdiri' },
-                          { id: 'sangat_besar', label: 'Jumbo', desc: 'Kasur, sofa' }
+                          { id: 'kecil', label: 'Kecil', desc: sizeDescriptions.kecil },
+                          { id: 'sedang', label: 'Sedang', desc: sizeDescriptions.sedang },
+                          { id: 'besar', label: 'Besar', desc: sizeDescriptions.besar },
+                          { id: 'sangat_besar', label: 'Jumbo', desc: sizeDescriptions.sangat_besar }
                         ].map(sz => (
                           <label 
                             key={sz.id}
@@ -823,6 +850,9 @@ const PublicDonationForm = () => {
                           </label>
                         ))}
                       </div>
+                      <p className="text-[9.5px] text-slate-400 mt-1.5 italic font-medium leading-tight">
+                        Petunjuk: {sizeDescriptions[item.size_category || 'sedang']}
+                      </p>
                     </div>
 
                     {/* Item description */}

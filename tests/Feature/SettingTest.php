@@ -141,4 +141,36 @@ class SettingTest extends TestCase
                 ]
             ]);
     }
+
+    /**
+     * Test admin can update branding settings with file upload.
+     */
+    public function test_admin_can_update_branding_settings_with_file_upload()
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+
+        $logoFile = \Illuminate\Http\UploadedFile::fake()->create('app_logo.png', 100, 'image/png');
+
+        $response = $this->actingAs($this->admin, 'sanctum')
+            ->postJson('/api/v1/admin/settings', [
+                'app_name' => 'Peduli Sesama',
+                'app_logo' => $logoFile,
+            ]);
+
+        $response->assertStatus(200);
+
+        $this->assertDatabaseHas('settings', [
+            'setting_key' => 'app_name',
+            'setting_value' => 'Peduli Sesama',
+        ]);
+
+        // Fetch settings from DB to get the path
+        $logoSetting = \App\Models\Setting::where('setting_key', 'app_logo')->first();
+        $this->assertNotNull($logoSetting->setting_value);
+        $this->assertStringContainsString('settings/', $logoSetting->setting_value);
+
+        // Verify the file was stored in public disk
+        $relativePath = str_replace('/storage/', '', $logoSetting->setting_value);
+        \Illuminate\Support\Facades\Storage::disk('public')->assertExists($relativePath);
+    }
 }

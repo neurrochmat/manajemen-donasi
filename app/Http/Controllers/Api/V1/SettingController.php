@@ -33,6 +33,19 @@ class SettingController extends Controller
         $validated = $request->validated();
         $userId = $request->user()->id;
 
+        if ($request->hasFile('app_logo')) {
+            $path = $request->file('app_logo')->store('settings', 'public');
+            Setting::updateOrCreate(
+                ['setting_key' => 'app_logo'],
+                [
+                    'setting_value' => '/storage/' . $path,
+                    'updated_by_user_id' => $userId,
+                ]
+            );
+        }
+
+        unset($validated['app_logo']);
+
         foreach ($validated as $key => $value) {
             Setting::updateOrCreate(
                 ['setting_key' => $key],
@@ -46,6 +59,37 @@ class SettingController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Settings berhasil diperbarui.'
+        ], 200);
+    }
+
+    /**
+     * Get public settings (size descriptions).
+     */
+    public function getPublicSettings(Request $request): JsonResponse
+    {
+        $keys = [
+            'item_desc_kecil',
+            'item_desc_sedang',
+            'item_desc_besar',
+            'item_desc_sangat_besar',
+            'app_name',
+            'app_logo',
+        ];
+
+        $settings = Setting::whereIn('setting_key', $keys)
+            ->pluck('setting_value', 'setting_key')
+            ->toArray();
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'item_desc_kecil' => $settings['item_desc_kecil'] ?? 'Buku, mainan anak, pakaian satuan',
+                'item_desc_sedang' => $settings['item_desc_sedang'] ?? 'Paperbag baju besar, tas ransel, rice cooker',
+                'item_desc_besar' => $settings['item_desc_besar'] ?? '1 Kardus pakaian/buku/mainan, kipas berdiri',
+                'item_desc_sangat_besar' => $settings['item_desc_sangat_besar'] ?? 'Meja belajar, kursi, lemari kecil, kasur lipat',
+                'app_name' => $settings['app_name'] ?? 'Donasi Barang',
+                'app_logo' => $settings['app_logo'] ?? '',
+            ]
         ], 200);
     }
 }

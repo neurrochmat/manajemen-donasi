@@ -26,3 +26,13 @@ export const generatePickupRoute = async (data) => {
   const response = await client.post('/admin/pickup-routes/generate', data);
   return response.data;
 };
+
+/**
+ * Assign vehicle/driver to route and publish/schedule it.
+ * @param {number|string} id 
+ * @param {Object} data - { vehicle_id, driver_user_id }
+ */
+export const assignPickupRoute = async (id, data) => {
+  const response = await client.patch(`/admin/pickup-routes/${id}/assign`, data);
+  return response.data;
+};

@@ -7,10 +7,12 @@ import {
   AlertTriangle,
   Loader2,
   Search,
-  Info
+  Info,
+  Gift
 } from 'lucide-react';
 import { fetchSettings, updateSettings } from '../../api/settings';
 import DepotMapPicker, { forwardGeocode } from '../../components/DepotMapPicker';
+import { useApp } from '../../context/AppContext';
 
 const Settings = () => {
   const [loading, setLoading] = useState(true);
@@ -21,6 +23,10 @@ const Settings = () => {
   const [geocoding, setGeocoding] = useState(false);
   const [geocodeError, setGeocodeError] = useState('');
 
+  const { refreshSettings } = useApp();
+  const [logoFile, setLogoFile] = useState(null);
+  const [logoPreview, setLogoPreview] = useState('');
+
   const [form, setForm] = useState({
     depot_latitude: '',
     depot_longitude: '',
@@ -30,6 +36,12 @@ const Settings = () => {
     item_point_sedang: 3,
     item_point_besar: 6,
     item_point_sangat_besar: 10,
+    item_desc_kecil: '',
+    item_desc_sedang: '',
+    item_desc_besar: '',
+    item_desc_sangat_besar: '',
+    app_name: '',
+    app_logo: '',
   });
 
   useEffect(() => {
@@ -46,7 +58,14 @@ const Settings = () => {
             item_point_sedang: response.data.item_point_sedang ?? 3,
             item_point_besar: response.data.item_point_besar ?? 6,
             item_point_sangat_besar: response.data.item_point_sangat_besar ?? 10,
+            item_desc_kecil: response.data.item_desc_kecil || '',
+            item_desc_sedang: response.data.item_desc_sedang || '',
+            item_desc_besar: response.data.item_desc_besar || '',
+            item_desc_sangat_besar: response.data.item_desc_sangat_besar || '',
+            app_name: response.data.app_name || 'Donasi Barang',
+            app_logo: response.data.app_logo || '',
           });
+          setLogoPreview(response.data.app_logo || '');
         }
       } catch (err) {
         setError('Gagal memuat pengaturan sistem. Silakan coba kembali.');
@@ -111,9 +130,20 @@ const Settings = () => {
     setValidationErrors({});
 
     try {
-      const response = await updateSettings(form);
+      const formData = new FormData();
+      Object.keys(form).forEach(key => {
+        if (key !== 'app_logo') {
+          formData.append(key, form[key]);
+        }
+      });
+      if (logoFile) {
+        formData.append('app_logo', logoFile);
+      }
+
+      const response = await updateSettings(formData);
       if (response.success) {
         setSuccess(true);
+        refreshSettings();
         setTimeout(() => setSuccess(false), 4000);
       }
     } catch (err) {
@@ -167,12 +197,74 @@ const Settings = () => {
       <form onSubmit={handleSubmit} className="space-y-6">
         
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Card: Branding Aplikasi */}
+          <div className="bg-white border border-[#EEF2F7] rounded-2xl p-6 space-y-4 shadow-sm lg:col-span-2">
+            <div className="flex items-center space-x-2 border-b border-[#EEF2F7] pb-3">
+              <Sparkles className="w-5 h-5 text-[#0B2346]" />
+              <h2 className="text-md font-bold text-[#1F2937]">Branding & Identitas Aplikasi</h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                  Nama Aplikasi
+                </label>
+                <input
+                  type="text"
+                  name="app_name"
+                  value={form.app_name}
+                  onChange={handleChange}
+                  required
+                  placeholder="Masukkan nama aplikasi (contoh: Donasi Barang)..."
+                  className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
+                />
+                {validationErrors.app_name && (
+                  <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.app_name[0]}</p>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                  Logo / Ikon Aplikasi
+                </label>
+                <div className="flex items-center space-x-4">
+                  {logoPreview ? (
+                    <div className="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+                      <img src={logoPreview} alt="Logo Preview" className="w-full h-full object-contain" />
+                    </div>
+                  ) : (
+                    <div className="w-12 h-12 rounded-xl bg-[#0D7377]/10 text-[#0D7377] flex items-center justify-center shrink-0">
+                      <Gift className="w-6 h-6" />
+                    </div>
+                  )}
+                  <div className="flex-1">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files[0];
+                        if (file) {
+                          setLogoFile(file);
+                          setLogoPreview(URL.createObjectURL(file));
+                        }
+                      }}
+                      className="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#0D7377]/10 file:text-[#0D7377] hover:file:bg-[#0D7377]/20 file:cursor-pointer"
+                    />
+                    <p className="text-[10px] text-slate-400 mt-1">PNG, JPG, SVG max 2MB. Kosongkan jika tetap memakai default.</p>
+                  </div>
+                </div>
+                {validationErrors.app_logo && (
+                  <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.app_logo[0]}</p>
+                )}
+              </div>
+            </div>
+          </div>
           
           {/* Card: Depot Locations — full width for map */}
           <div className="bg-white border border-[#EEF2F7] rounded-2xl p-6 space-y-4 shadow-sm lg:col-span-2">
             <div className="flex items-center space-x-2 border-b border-[#EEF2F7] pb-3">
               <MapPin className="w-5 h-5 text-[#0B2346]" />
-              <h2 className="text-md font-bold text-[#1F2937]">Titik Koordinat & Alamat Depot</h2>
+              <h2 className="text-md font-bold text-[#1F2937]">Titik Koordinat & Alamat Kantor</h2>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -180,13 +272,13 @@ const Settings = () => {
               <div className="space-y-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
-                    Alamat Lengkap Depot
+                    Alamat Lengkap Kantor
                   </label>
                   <textarea
                     name="depot_address"
                     value={form.depot_address}
                     onChange={handleChange}
-                    placeholder="Masukkan alamat lengkap depot operasional..."
+                    placeholder="Masukkan alamat lengkap kantor..."
                     rows="3"
                     className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
                   />
@@ -305,76 +397,148 @@ const Settings = () => {
           <div className="bg-white border border-[#EEF2F7] rounded-2xl p-6 space-y-4 shadow-sm lg:col-span-2">
             <div className="flex items-center space-x-2 border-b border-[#EEF2F7] pb-3">
               <Scale className="w-5 h-5 text-[#0B2346]" />
-              <h2 className="text-md font-bold text-[#1F2937]">Bobot Kapasitas Poin Barang</h2>
+              <h2 className="text-md font-bold text-[#1F2937]">Bobot Kapasitas & Deskripsi Ukuran Barang</h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
-                  Kecil
-                </label>
-                <input
-                  type="number"
-                  name="item_point_kecil"
-                  value={form.item_point_kecil}
-                  onChange={handleChange}
-                  min="1"
-                  className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
-                />
-                {validationErrors.item_point_kecil && (
-                  <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.item_point_kecil[0]}</p>
-                )}
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                    Poin Kecil
+                  </label>
+                  <input
+                    type="number"
+                    name="item_point_kecil"
+                    value={form.item_point_kecil}
+                    onChange={handleChange}
+                    min="1"
+                    className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
+                  />
+                  {validationErrors.item_point_kecil && (
+                    <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.item_point_kecil[0]}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                    Poin Sedang
+                  </label>
+                  <input
+                    type="number"
+                    name="item_point_sedang"
+                    value={form.item_point_sedang}
+                    onChange={handleChange}
+                    min="1"
+                    className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
+                  />
+                  {validationErrors.item_point_sedang && (
+                    <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.item_point_sedang[0]}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                    Poin Besar
+                  </label>
+                  <input
+                    type="number"
+                    name="item_point_besar"
+                    value={form.item_point_besar}
+                    onChange={handleChange}
+                    min="1"
+                    className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
+                  />
+                  {validationErrors.item_point_besar && (
+                    <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.item_point_besar[0]}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                    Poin Sangat Besar (Jumbo)
+                  </label>
+                  <input
+                    type="number"
+                    name="item_point_sangat_besar"
+                    value={form.item_point_sangat_besar}
+                    onChange={handleChange}
+                    min="1"
+                    className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
+                  />
+                  {validationErrors.item_point_sangat_besar && (
+                    <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.item_point_sangat_besar[0]}</p>
+                  )}
+                </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
-                  Sedang
-                </label>
-                <input
-                  type="number"
-                  name="item_point_sedang"
-                  value={form.item_point_sedang}
-                  onChange={handleChange}
-                  min="1"
-                  className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
-                />
-                {validationErrors.item_point_sedang && (
-                  <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.item_point_sedang[0]}</p>
-                )}
-              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-100">
+                <div>
+                  <label className="block text-xs font-semibold text-[#0B2346] mb-1.5">
+                    Analogi / Deskripsi Ukuran: Kecil
+                  </label>
+                  <textarea
+                    name="item_desc_kecil"
+                    value={form.item_desc_kecil}
+                    onChange={handleChange}
+                    rows="2"
+                    placeholder="Masukkan analogi / contoh barang ukuran kecil..."
+                    className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
+                  />
+                  {validationErrors.item_desc_kecil && (
+                    <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.item_desc_kecil[0]}</p>
+                  )}
+                </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
-                  Besar
-                </label>
-                <input
-                  type="number"
-                  name="item_point_besar"
-                  value={form.item_point_besar}
-                  onChange={handleChange}
-                  min="1"
-                  className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
-                />
-                {validationErrors.item_point_besar && (
-                  <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.item_point_besar[0]}</p>
-                )}
-              </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#0B2346] mb-1.5">
+                    Analogi / Deskripsi Ukuran: Sedang
+                  </label>
+                  <textarea
+                    name="item_desc_sedang"
+                    value={form.item_desc_sedang}
+                    onChange={handleChange}
+                    rows="2"
+                    placeholder="Masukkan analogi / contoh barang ukuran sedang..."
+                    className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
+                  />
+                  {validationErrors.item_desc_sedang && (
+                    <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.item_desc_sedang[0]}</p>
+                  )}
+                </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
-                  Sangat Besar
-                </label>
-                <input
-                  type="number"
-                  name="item_point_sangat_besar"
-                  value={form.item_point_sangat_besar}
-                  onChange={handleChange}
-                  min="1"
-                  className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
-                />
-                {validationErrors.item_point_sangat_besar && (
-                  <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.item_point_sangat_besar[0]}</p>
-                )}
+                <div>
+                  <label className="block text-xs font-semibold text-[#0B2346] mb-1.5">
+                    Analogi / Deskripsi Ukuran: Besar
+                  </label>
+                  <textarea
+                    name="item_desc_besar"
+                    value={form.item_desc_besar}
+                    onChange={handleChange}
+                    rows="2"
+                    placeholder="Masukkan analogi / contoh barang ukuran besar..."
+                    className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
+                  />
+                  {validationErrors.item_desc_besar && (
+                    <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.item_desc_besar[0]}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#0B2346] mb-1.5">
+                    Analogi / Deskripsi Ukuran: Sangat Besar (Jumbo)
+                  </label>
+                  <textarea
+                    name="item_desc_sangat_besar"
+                    value={form.item_desc_sangat_besar}
+                    onChange={handleChange}
+                    rows="2"
+                    placeholder="Masukkan analogi / contoh barang ukuran sangat besar..."
+                    className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
+                  />
+                  {validationErrors.item_desc_sangat_besar && (
+                    <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.item_desc_sangat_besar[0]}</p>
+                  )}
+                </div>
               </div>
             </div>
           </div>

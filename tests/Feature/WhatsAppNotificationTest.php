@@ -283,4 +283,20 @@ class WhatsAppNotificationTest extends TestCase
         $this->assertEquals('Bypass: duplicate notification prevented.', $logs[1]->failed_reason);
         $this->assertEquals('skipped', $logs[1]->status);
     }
+
+    /**
+     * Test driver starts trip dispatches notification job to donor.
+     */
+    public function test_driver_starts_trip_dispatches_notification_job_to_donor()
+    {
+        Queue::fake();
+
+        $response = $this->actingAs($this->driver, 'sanctum')
+            ->patchJson("/api/v1/driver/pickup-route-stops/{$this->stop->id}/status", [
+                'stop_status' => 'dalam_perjalanan',
+            ]);
+
+        $response->assertStatus(200);
+        Queue::assertPushed(SendWhatsAppNotificationJob::class);
+    }
 }

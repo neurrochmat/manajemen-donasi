@@ -43,4 +43,12 @@ class WhatsAppMessageFormatter
     {
         return "Halo Admin, penjemputan donasi {$code} dari donatur {$name} gagal diselesaikan oleh Driver {$driver}. Alasan: {$reason}";
     }
+
+    /**
+     * Format pickup in transit message (for donor)
+     */
+    public static function pickupInTransit(string $name, string $code, string $driver, string $vehicle, string $plateNumber): string
+    {
+        return "Halo {$name}, driver kami ({$driver}) sedang dalam perjalanan menuju lokasi Anda menggunakan kendaraan {$vehicle} ({$plateNumber}). Mohon bersiap-siap. Jika ada yang ditanyakan silakan tanyakan ke nomor ini, nanti admin kami yang akan membalasnya. Terima kasih!";
+    }
 }

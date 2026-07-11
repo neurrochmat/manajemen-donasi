@@ -231,6 +231,24 @@ class DriverTaskController extends Controller
 
             DB::commit();
 
+            if ($target === 'dalam_perjalanan' && $donationRequest) {
+                $route->load(['vehicle', 'driver']);
+                \App\Jobs\SendWhatsAppNotificationJob::dispatch(
+                    'pickup_in_transit',
+                    $donationRequest->donor_phone,
+                    [
+                        'donor_name' => $donationRequest->donor_name,
+                        'request_code' => $donationRequest->request_code,
+                        'driver_name' => $route->driver ? $route->driver->name : 'Driver',
+                        'vehicle_name' => $route->vehicle ? $route->vehicle->vehicle_name : 'Kendaraan',
+                        'plate_number' => $route->vehicle ? $route->vehicle->plate_number : '-'
+                    ],
+                    $donationRequest->id,
+                    $route->id,
+                    $request->user()->id
+                );
+            }
+
             if ($target === 'gagal') {
                 $admin = \App\Models\User::where('role', 'admin')
                     ->where('is_active', true)

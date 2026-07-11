@@ -113,6 +113,15 @@ class SendWhatsAppNotificationJob implements ShouldQueue
                     $this->payload['failure_reason'] ?? '-'
                 );
                 break;
+            case 'pickup_in_transit':
+                $messageText = WhatsAppMessageFormatter::pickupInTransit(
+                    $this->payload['donor_name'] ?? 'Donatur',
+                    $this->payload['request_code'] ?? '-',
+                    $this->payload['driver_name'] ?? 'Driver',
+                    $this->payload['vehicle_name'] ?? 'Kendaraan',
+                    $this->payload['plate_number'] ?? '-'
+                );
+                break;
             default:
                 $log->status = 'failed';
                 $log->failed_reason = "Unsupported notification type: {$this->notificationType}";

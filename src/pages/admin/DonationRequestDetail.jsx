@@ -36,6 +36,7 @@ const DonationRequestDetail = () => {
   const [verifyNotes, setVerifyNotes] = useState('');
   const [targetStatus, setTargetStatus] = useState('');
   const [statusReason, setStatusReason] = useState('');
+  const [previewPhoto, setPreviewPhoto] = useState(null);
 
   const loadDetail = async () => {
     setLoading(true);
@@ -422,7 +423,11 @@ const DonationRequestDetail = () => {
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 {requestData.photos.map((photo) => (
-                  <div key={photo.id} className="relative rounded-xl border border-[#EEF2F7] overflow-hidden group">
+                  <div 
+                    key={photo.id} 
+                    className="relative rounded-xl border border-[#EEF2F7] overflow-hidden group cursor-pointer shadow-sm hover:shadow-md transition-all duration-200"
+                    onClick={() => setPreviewPhoto(photo)}
+                  >
                     <img 
                       src={`/storage/${photo.file_path}`} 
                       alt={photo.file_name} 
@@ -591,6 +596,34 @@ const DonationRequestDetail = () => {
           )}
         </div>
       </div>
+
+      {/* Modal / Popup Preview */}
+      {previewPhoto && (
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 transition-opacity duration-300"
+          onClick={() => setPreviewPhoto(null)}
+        >
+          <div 
+            className="relative max-w-4xl max-h-[90vh] bg-white rounded-2xl overflow-hidden shadow-2xl p-2 flex flex-col items-center transition-all transform scale-100"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button 
+              className="absolute top-4 right-4 bg-black/50 hover:bg-black/80 text-white p-2 rounded-full transition-colors z-10"
+              onClick={() => setPreviewPhoto(null)}
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <img 
+              src={`/storage/${previewPhoto.file_path}`} 
+              alt={previewPhoto.file_name} 
+              className="max-w-full max-h-[80vh] object-contain rounded-lg"
+            />
+            <div className="w-full text-center py-3 px-4 text-xs font-semibold text-[#0B2346] truncate">
+              {previewPhoto.file_name}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

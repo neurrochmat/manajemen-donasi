@@ -29,6 +29,12 @@ class UpdateSettingsRequest extends FormRequest
             'item_point_sedang' => 'sometimes|required|integer|min:1',
             'item_point_besar' => 'sometimes|required|integer|min:1',
             'item_point_sangat_besar' => 'sometimes|required|integer|min:1',
+            'item_desc_kecil' => 'sometimes|required|string|max:500',
+            'item_desc_sedang' => 'sometimes|required|string|max:500',
+            'item_desc_besar' => 'sometimes|required|string|max:500',
+            'item_desc_sangat_besar' => 'sometimes|required|string|max:500',
+            'app_name' => 'sometimes|required|string|max:100',
+            'app_logo' => 'sometimes|nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ];
     }
 }

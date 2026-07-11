@@ -24,6 +24,12 @@ class SettingResource extends JsonResource
             'item_point_sedang' => isset($settings['item_point_sedang']) ? (int) $settings['item_point_sedang'] : 3,
             'item_point_besar' => isset($settings['item_point_besar']) ? (int) $settings['item_point_besar'] : 6,
             'item_point_sangat_besar' => isset($settings['item_point_sangat_besar']) ? (int) $settings['item_point_sangat_besar'] : 10,
+            'item_desc_kecil' => $settings['item_desc_kecil'] ?? null,
+            'item_desc_sedang' => $settings['item_desc_sedang'] ?? null,
+            'item_desc_besar' => $settings['item_desc_besar'] ?? null,
+            'item_desc_sangat_besar' => $settings['item_desc_sangat_besar'] ?? null,
+            'app_name' => $settings['app_name'] ?? 'Donasi Barang',
+            'app_logo' => $settings['app_logo'] ?? null,
         ];
     }
 }

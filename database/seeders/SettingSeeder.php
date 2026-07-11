@@ -67,6 +67,42 @@ class SettingSeeder extends Seeder
                 'setting_group' => 'capacity_points',
                 'description' => 'Capacity points for very large items',
             ],
+            [
+                'setting_key' => 'item_desc_kecil',
+                'setting_value' => 'Buku, mainan anak, pakaian satuan',
+                'setting_group' => 'capacity_descriptions',
+                'description' => 'Description/analogy for small items',
+            ],
+            [
+                'setting_key' => 'item_desc_sedang',
+                'setting_value' => 'Paperbag baju besar, tas ransel, rice cooker',
+                'setting_group' => 'capacity_descriptions',
+                'description' => 'Description/analogy for medium items',
+            ],
+            [
+                'setting_key' => 'item_desc_besar',
+                'setting_value' => '1 Kardus pakaian/buku/mainan, kipas berdiri',
+                'setting_group' => 'capacity_descriptions',
+                'description' => 'Description/analogy for large items',
+            ],
+            [
+                'setting_key' => 'item_desc_sangat_besar',
+                'setting_value' => 'Meja belajar, kursi, lemari kecil, kasur lipat',
+                'setting_group' => 'capacity_descriptions',
+                'description' => 'Description/analogy for very large items',
+            ],
+            [
+                'setting_key' => 'app_name',
+                'setting_value' => 'Donasi Barang',
+                'setting_group' => 'general',
+                'description' => 'Name of the application',
+            ],
+            [
+                'setting_key' => 'app_logo',
+                'setting_value' => null,
+                'setting_group' => 'general',
+                'description' => 'Logo path of the application',
+            ],
         ];
 
         foreach ($settings as $setting) {

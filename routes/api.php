@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
     // Public routes
     Route::post('/public/donations', [PublicDonationController::class, 'submit']);
+    Route::get('/public/settings', [SettingController::class, 'getPublicSettings']);
 
     // Auth routes
     Route::post('/auth/login', [AuthController::class, 'login']);
@@ -36,7 +37,7 @@ Route::prefix('v1')->group(function () {
 
             // Settings
             Route::get('/admin/settings', [SettingController::class, 'get']);
-            Route::patch('/admin/settings', [SettingController::class, 'update']);
+            Route::match(['post', 'patch'], '/admin/settings', [SettingController::class, 'update']);
 
             // Donation requests management
             Route::get('/admin/donation-requests', [AdminDonationController::class, 'index']);

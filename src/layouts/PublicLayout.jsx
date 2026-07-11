@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { Gift, Heart, Phone, Mail, MapPin, Menu, X } from 'lucide-react';
+import { useApp } from '../context/AppContext';
 
 const PublicLayout = () => {
   const location = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { appName, appLogo } = useApp();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -40,11 +42,15 @@ const PublicLayout = () => {
           {/* Logo / Brand */}
           <Link to="/" className="flex items-center space-x-2.5 group">
             <div className="w-10 h-10 rounded-xl bg-[#0D7377] flex items-center justify-center text-white shadow-md shadow-[#0D7377]/10 transition-transform group-hover:scale-105 duration-200">
-              <Gift className="w-5.5 h-5.5" />
+              {appLogo ? (
+                <img src={appLogo} alt={appName} className="w-6 h-6 object-contain rounded-md" />
+              ) : (
+                <Gift className="w-5.5 h-5.5" />
+              )}
             </div>
             <div>
               <span className="font-jakarta font-bold text-lg tracking-tight text-[#0B2346] block leading-tight">
-                Donasi Barang
+                {appName}
               </span>
               <span className="text-[10px] text-slate-500 font-medium tracking-wide uppercase">
                 Peduli & Berbagi
@@ -153,10 +159,14 @@ const PublicLayout = () => {
             <div className="md:col-span-5 space-y-4">
               <div className="flex items-center space-x-2.5">
                 <div className="w-9 h-9 rounded-lg bg-[#0D7377] flex items-center justify-center text-white">
-                  <Gift className="w-5 h-5" />
+                  {appLogo ? (
+                    <img src={appLogo} alt={appName} className="w-5 h-5 object-contain rounded-md" />
+                  ) : (
+                    <Gift className="w-5 h-5" />
+                  )}
                 </div>
                 <span className="font-jakarta font-bold text-lg tracking-tight text-white">
-                  Donasi Barang
+                  {appName}
                 </span>
               </div>
               <p className="text-sm text-slate-400 max-w-sm leading-relaxed">
@@ -217,7 +227,7 @@ const PublicLayout = () => {
 
           {/* Copyright line */}
           <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
-            <p>&copy; {new Date().getFullYear()} Donasi Barang. Hak Cipta Dilindungi.</p>
+            <p>&copy; {new Date().getFullYear()} {appName}. Hak Cipta Dilindungi.</p>
             <div className="flex space-x-6">
               <span className="hover:text-slate-400 cursor-pointer">Kebijakan Privasi</span>
               <span className="hover:text-slate-400 cursor-pointer">Syarat & Ketentuan</span>

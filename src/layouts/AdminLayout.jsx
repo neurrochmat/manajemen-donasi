@@ -14,10 +14,12 @@ import {
   PanelLeftClose
 } from 'lucide-react';
 import { logoutUser } from '../api/auth';
+import { useApp } from '../context/AppContext';
 
 const AdminLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { appName, appLogo } = useApp();
   const userName = localStorage.getItem('user_name') || 'Admin Utama';
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -45,8 +47,12 @@ const AdminLayout = () => {
       {/* Mobile Header */}
       <header className="md:hidden flex items-center justify-between p-4 bg-[#0B2346] border-b border-slate-700 z-20">
         <div className="flex items-center space-x-2">
-          <Gift className="w-6 h-6 text-white" />
-          <span className="font-bold text-lg tracking-wider text-white">DONASI BARANG</span>
+          {appLogo ? (
+            <img src={appLogo} alt={appName} className="w-6 h-6 object-contain rounded-md" />
+          ) : (
+            <Gift className="w-6 h-6 text-white" />
+          )}
+          <span className="font-bold text-lg tracking-wider text-white uppercase">{appName}</span>
         </div>
         <button 
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -66,8 +72,12 @@ const AdminLayout = () => {
         <div>
           {/* Logo */}
           <div className="hidden md:flex items-center space-x-3 p-6 border-b border-[#123564]/50">
-            <Gift className="w-8 h-8 text-white" />
-            <span className="font-extrabold text-xl tracking-wider text-white">DONASI BARANG</span>
+            {appLogo ? (
+              <img src={appLogo} alt={appName} className="w-8 h-8 object-contain rounded-lg" />
+            ) : (
+              <Gift className="w-8 h-8 text-white" />
+            )}
+            <span className="font-extrabold text-xl tracking-wider text-white uppercase">{appName}</span>
           </div>
 
           {/* User Profile Snapshot */}
