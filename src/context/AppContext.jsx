@@ -11,6 +11,8 @@ export const AppProvider = ({ children }) => {
     itemDescSedang: 'Paperbag baju besar, tas ransel, rice cooker',
     itemDescBesar: '1 Kardus pakaian/buku/mainan, kipas berdiri',
     itemDescSangatBesar: 'Meja belajar, kursi, lemari kecil, kasur lipat',
+    depotAddress: 'Donasi Barang Center, Jl. Raya Pemuda No. 102, Jakarta Timur',
+    depotPhone: '0812-3456-7890',
   });
   const [loading, setLoading] = useState(true);
 
@@ -25,6 +27,8 @@ export const AppProvider = ({ children }) => {
           itemDescSedang: response.data.item_desc_sedang || 'Paperbag baju besar, tas ransel, rice cooker',
           itemDescBesar: response.data.item_desc_besar || '1 Kardus pakaian/buku/mainan, kipas berdiri',
           itemDescSangatBesar: response.data.item_desc_sangat_besar || 'Meja belajar, kursi, lemari kecil, kasur lipat',
+          depotAddress: response.data.depot_address || 'Donasi Barang Center, Jl. Raya Pemuda No. 102, Jakarta Timur',
+          depotPhone: response.data.depot_phone || '0812-3456-7890',
         });
 
         if (response.data.app_name) {

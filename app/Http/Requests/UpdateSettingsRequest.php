@@ -23,6 +23,7 @@ class UpdateSettingsRequest extends FormRequest
             'depot_latitude' => 'sometimes|nullable|numeric|between:-90,90',
             'depot_longitude' => 'sometimes|nullable|numeric|between:-180,180',
             'depot_address' => 'sometimes|nullable|string|max:500',
+            'depot_phone' => 'sometimes|required|string|max:50',
             'openwa_base_url' => 'sometimes|nullable|string|max:255',
             'openwa_api_key' => 'sometimes|nullable|string|max:255',
             'item_point_kecil' => 'sometimes|required|integer|min:1',

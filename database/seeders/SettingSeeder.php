@@ -32,6 +32,12 @@ class SettingSeeder extends Seeder
                 'description' => 'Depot address description',
             ],
             [
+                'setting_key' => 'depot_phone',
+                'setting_value' => '0812-3456-7890',
+                'setting_group' => 'depot',
+                'description' => 'Depot contact phone number',
+            ],
+            [
                 'setting_key' => 'openwa_base_url',
                 'setting_value' => 'http://localhost:8001',
                 'setting_group' => 'openwa',

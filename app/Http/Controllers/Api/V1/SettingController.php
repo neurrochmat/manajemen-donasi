@@ -74,6 +74,8 @@ class SettingController extends Controller
             'item_desc_sangat_besar',
             'app_name',
             'app_logo',
+            'depot_address',
+            'depot_phone',
         ];
 
         $settings = Setting::whereIn('setting_key', $keys)
@@ -89,6 +91,8 @@ class SettingController extends Controller
                 'item_desc_sangat_besar' => $settings['item_desc_sangat_besar'] ?? 'Meja belajar, kursi, lemari kecil, kasur lipat',
                 'app_name' => $settings['app_name'] ?? 'Donasi Barang',
                 'app_logo' => $settings['app_logo'] ?? '',
+                'depot_address' => $settings['depot_address'] ?? 'Donasi Barang Center, Jl. Raya Pemuda No. 102, Jakarta Timur',
+                'depot_phone' => $settings['depot_phone'] ?? '0812-3456-7890',
             ]
         ], 200);
     }

@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { 
@@ -67,7 +67,7 @@ const MapClickHandler = ({ onMapClick }) => {
 const PublicDonationForm = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { appName, appLogo, itemDescKecil, itemDescSedang, itemDescBesar, itemDescSangatBesar } = useApp();
+  const { appName, appLogo, itemDescKecil, itemDescSedang, itemDescBesar, itemDescSangatBesar, depotAddress, depotPhone } = useApp();
 
   const sizeDescriptions = {
     kecil: itemDescKecil,
@@ -1158,7 +1158,7 @@ const PublicDonationForm = () => {
                 <div className="bg-[#FAF8F5] border border-slate-200 rounded-2xl p-4 space-y-1">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Alamat Depot Utama</span>
                   <span className="text-xs font-semibold block leading-relaxed">
-                    Donasi Barang Center, Jl. Raya Pemuda No. 102, Jakarta Timur
+                    {depotAddress}
                   </span>
                   <span className="text-[10px] text-slate-400 block">Jam Operasional: Senin - Minggu (08:00 - 17:00)</span>
                 </div>
@@ -1202,9 +1202,9 @@ const PublicDonationForm = () => {
                 <div className="bg-[#FAF8F5] border border-slate-200 rounded-2xl p-4 space-y-1">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Tujuan Pengiriman Ojol</span>
                   <span className="text-xs font-semibold block leading-relaxed">
-                    Donasi Barang Center, Jl. Raya Pemuda No. 102, Jakarta Timur
+                    {depotAddress}
                   </span>
-                  <span className="text-[10px] text-slate-500 block font-medium">Nomor Penerima Depot: 0812-3456-7890</span>
+                  <span className="text-[10px] text-slate-500 block font-medium">Nomor Penerima Depot: {depotPhone}</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1246,9 +1246,9 @@ const PublicDonationForm = () => {
                 <div className="bg-[#FAF8F5] border border-slate-200 rounded-2xl p-4 space-y-1">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Alamat Penerima Paket</span>
                   <span className="text-xs font-semibold block leading-relaxed">
-                    Donasi Barang Center, Jl. Raya Pemuda No. 102, Pulogadung, Jakarta Timur, 13220
+                    {depotAddress}
                   </span>
-                  <span className="text-[10px] text-slate-500 block font-medium">Kontak Penerima: 0812-3456-7890</span>
+                  <span className="text-[10px] text-slate-500 block font-medium">Kontak Penerima: {depotPhone}</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

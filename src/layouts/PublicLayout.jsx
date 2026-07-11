@@ -7,7 +7,7 @@ const PublicLayout = () => {
   const location = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { appName, appLogo } = useApp();
+  const { appName, appLogo, depotAddress, depotPhone } = useApp();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -210,12 +210,12 @@ const PublicLayout = () => {
                 <li className="flex items-start space-x-3">
                   <MapPin className="w-4 h-4 text-[#0D7377] shrink-0 mt-0.5" />
                   <span className="text-slate-400 leading-relaxed">
-                    Depot Donasi Utama, Jl. Raya Pemuda No. 102, Jakarta Timur, Indonesia
+                    {depotAddress}
                   </span>
                 </li>
                 <li className="flex items-center space-x-3">
                   <Phone className="w-4 h-4 text-[#0D7377] shrink-0" />
-                  <span className="text-slate-400">+62 812-3456-7890 (WA)</span>
+                  <span className="text-slate-400">{depotPhone} (WA)</span>
                 </li>
                 <li className="flex items-center space-x-3">
                   <Mail className="w-4 h-4 text-[#0D7377] shrink-0" />

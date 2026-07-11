@@ -31,6 +31,7 @@ const Settings = () => {
     depot_latitude: '',
     depot_longitude: '',
     depot_address: '',
+    depot_phone: '',
     openwa_base_url: '',
     item_point_kecil: 1,
     item_point_sedang: 3,
@@ -53,6 +54,7 @@ const Settings = () => {
             depot_latitude: response.data.depot_latitude || '',
             depot_longitude: response.data.depot_longitude || '',
             depot_address: response.data.depot_address || '',
+            depot_phone: response.data.depot_phone || '',
             openwa_base_url: response.data.openwa_base_url || '',
             item_point_kecil: response.data.item_point_kecil ?? 1,
             item_point_sedang: response.data.item_point_sedang ?? 3,
@@ -280,8 +282,26 @@ const Settings = () => {
                     onChange={handleChange}
                     placeholder="Masukkan alamat lengkap kantor..."
                     rows="3"
+                    className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm mb-4"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                    Nomor HP / WA Kantor
+                  </label>
+                  <input
+                    type="text"
+                    name="depot_phone"
+                    value={form.depot_phone}
+                    onChange={handleChange}
+                    required
+                    placeholder="Contoh: 0812-3456-7890..."
                     className="w-full px-4 py-3 rounded-xl bg-[#FBFCFE] border border-[#D1D5DB] focus:border-[#245C99] text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-[#2F73B8]/20 outline-none transition-all duration-200 text-sm"
                   />
+                  {validationErrors.depot_phone && (
+                    <p className="text-[10px] text-rose-600 mt-1 ml-1">{validationErrors.depot_phone[0]}</p>
+                  )}
                   <button
                     type="button"
                     onClick={handleSearchAddress}

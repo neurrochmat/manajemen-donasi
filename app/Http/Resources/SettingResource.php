@@ -19,6 +19,7 @@ class SettingResource extends JsonResource
             'depot_latitude' => isset($settings['depot_latitude']) ? (float) $settings['depot_latitude'] : null,
             'depot_longitude' => isset($settings['depot_longitude']) ? (float) $settings['depot_longitude'] : null,
             'depot_address' => $settings['depot_address'] ?? null,
+            'depot_phone' => $settings['depot_phone'] ?? '0812-3456-7890',
             'openwa_base_url' => $settings['openwa_base_url'] ?? null,
             'item_point_kecil' => isset($settings['item_point_kecil']) ? (int) $settings['item_point_kecil'] : 1,
             'item_point_sedang' => isset($settings['item_point_sedang']) ? (int) $settings['item_point_sedang'] : 3,
