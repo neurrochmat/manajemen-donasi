@@ -157,9 +157,9 @@ const DonationRequestFormModal = ({ isOpen, onClose, donation = null, onSuccess 
           expedition_name: donation.expedition_name || '',
           tracking_number: donation.tracking_number || '',
           delivery_sender_name: donation.delivery_sender_name || '',
-          delivery_eta: donation.delivery_eta ? donation.delivery_eta.split('T')[0] : '',
+          delivery_eta: donation.delivery_eta ? donation.delivery_eta.substring(0, 16) : '',
           dropoff_date: donation.dropoff_date || '',
-          dropoff_eta: donation.dropoff_eta ? donation.dropoff_eta.split('T')[0] : '',
+          dropoff_eta: donation.dropoff_eta ? (donation.dropoff_eta.includes('T') ? donation.dropoff_eta.split('T')[1].substring(0, 5) : donation.dropoff_eta.split(' ')[1].substring(0, 5)) : '',
         });
 
         if (donation.items && donation.items.length > 0) {
@@ -308,7 +308,20 @@ const DonationRequestFormModal = ({ isOpen, onClose, donation = null, onSuccess 
       
       // Append text fields
       Object.keys(form).forEach(key => {
-        if (form[key] !== undefined && form[key] !== null && form[key] !== '') {
+        if (key === 'dropoff_eta') {
+          if (form.dropoff_eta) {
+            if (form.dropoff_date) {
+              formData.append('dropoff_eta', form.dropoff_date + ' ' + form.dropoff_eta + ':00');
+            } else {
+              const todayStr = new Date().toISOString().split('T')[0];
+              formData.append('dropoff_eta', todayStr + ' ' + form.dropoff_eta + ':00');
+            }
+          }
+        } else if (key === 'delivery_eta') {
+          if (form.delivery_eta) {
+            formData.append('delivery_eta', form.delivery_eta.replace('T', ' ') + (form.delivery_eta.includes('T') ? ':00' : ' 00:00:00'));
+          }
+        } else if (form[key] !== undefined && form[key] !== null && form[key] !== '') {
           formData.append(key, form[key]);
         }
       });
@@ -684,7 +697,7 @@ const DonationRequestFormModal = ({ isOpen, onClose, donation = null, onSuccess 
                 <div>
                   <label className="block text-xs font-semibold text-slate-500 mb-1">Estimasi Tiba (ETA)</label>
                   <input
-                    type="date"
+                    type="datetime-local"
                     name="delivery_eta"
                     value={form.delivery_eta}
                     onChange={handleChange}

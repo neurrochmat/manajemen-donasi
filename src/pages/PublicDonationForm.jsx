@@ -468,7 +468,12 @@ const PublicDonationForm = () => {
     } else if (formData.donation_method === 'drop_off') {
       if (formData.dropoff_date) submissionData.append('dropoff_date', formData.dropoff_date);
       if (formData.dropoff_eta) {
-        submissionData.append('dropoff_eta', formData.dropoff_eta.replace('T', ' ') + ':00');
+        if (formData.dropoff_date) {
+          submissionData.append('dropoff_eta', formData.dropoff_date + ' ' + formData.dropoff_eta + ':00');
+        } else {
+          const todayStr = new Date().toISOString().split('T')[0];
+          submissionData.append('dropoff_eta', todayStr + ' ' + formData.dropoff_eta + ':00');
+        }
       }
     }
 

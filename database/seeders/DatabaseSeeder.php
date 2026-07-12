@@ -18,9 +18,9 @@ class DatabaseSeeder extends Seeder
         $this->call([
             UserSeeder::class,
             SettingSeeder::class,
-            VehicleSeeder::class,
-            DonationRequestSeeder::class,
-            PickupRouteSeeder::class,
+            // VehicleSeeder::class,
+            // DonationRequestSeeder::class,
+            // PickupRouteSeeder::class,
         ]);
     }
 }

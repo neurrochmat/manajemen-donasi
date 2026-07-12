@@ -270,7 +270,8 @@ const DonationRequests = () => {
             <p className="text-sm mt-1 text-slate-400">Belum ada pengajuan donasi yang masuk atau cocok dengan filter aktif.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="bg-[#FBFCFE] border-b border-[#EEF2F7] text-slate-500 font-semibold uppercase text-[10px] tracking-wider">
@@ -336,46 +337,47 @@ const DonationRequests = () => {
                 ))}
               </tbody>
             </table>
+          </div>
 
-            {/* Modal Form */}
-            <DonationRequestFormModal
-              isOpen={modalOpen}
-              onClose={() => setModalOpen(false)}
-              donation={selectedDonation}
-              onSuccess={() => loadDonations()}
-            />
+          {/* Pagination Controls */}
+          <div className="p-4 bg-[#FBFCFE] border-t border-[#EEF2F7] flex items-center justify-between">
+            <span className="text-xs text-slate-500">
+              Menampilkan <strong className="text-slate-700">{(page - 1) * data.meta.per_page + 1} - {Math.min(page * data.meta.per_page, data.meta.total)}</strong> dari <strong className="text-slate-700">{data.meta.total}</strong> pengajuan
+            </span>
 
-            {/* Pagination Controls */}
-            <div className="p-4 bg-[#FBFCFE] border-t border-[#EEF2F7] flex items-center justify-between">
-              <span className="text-xs text-slate-500">
-                Menampilkan <strong className="text-slate-700">{(page - 1) * data.meta.per_page + 1} - {Math.min(page * data.meta.per_page, data.meta.total)}</strong> dari <strong className="text-slate-700">{data.meta.total}</strong> pengajuan
+            <div className="flex items-center space-x-2">
+              <button
+                onClick={() => setPage((p) => Math.max(p - 1, 1))}
+                disabled={page === 1}
+                className="p-1.5 rounded-lg border border-[#D1D5DB] bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              
+              <span className="text-xs font-semibold text-slate-700 px-2">
+                Halaman {page} dari {totalPages}
               </span>
 
-              <div className="flex items-center space-x-2">
-                <button
-                  onClick={() => setPage((p) => Math.max(p - 1, 1))}
-                  disabled={page === 1}
-                  className="p-1.5 rounded-lg border border-[#D1D5DB] bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                
-                <span className="text-xs font-semibold text-slate-700 px-2">
-                  Halaman {page} dari {totalPages}
-                </span>
-
-                <button
-                  onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
-                  disabled={page === totalPages}
-                  className="p-1.5 rounded-lg border border-[#D1D5DB] bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
+              <button
+                onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
+                disabled={page === totalPages}
+                className="p-1.5 rounded-lg border border-[#D1D5DB] bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
             </div>
           </div>
+        </>
         )}
       </div>
+
+      {/* Modal Form */}
+      <DonationRequestFormModal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        donation={selectedDonation}
+        onSuccess={() => loadDonations()}
+      />
     </div>
   );
 };
